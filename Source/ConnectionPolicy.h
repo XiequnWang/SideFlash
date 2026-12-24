@@ -9,6 +9,12 @@ typedef struct {
     unsigned retries;
     bool enabled, paused, asleep, wakeWindow, pending;
 } ConnectionPolicy;
+// A monitor removal can only continue an already authorized USB session.
+static inline bool canTransferDesktop(ConnectionPolicy p,bool optIn,bool unlocked,bool sameDevice,
+                                      bool wired,uint64_t cable){
+    return p.enabled&&!p.paused&&!p.asleep&&!p.wakeWindow&&optIn&&unlocked&&sameDevice&&wired&&
+           cable!=0&&p.cable==cable;
+}
 static inline void planStart(ConnectionPolicy *p){
     p->pending=p->enabled && !p->paused && !p->asleep && p->cable!=0;
 }

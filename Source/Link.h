@@ -31,12 +31,6 @@ static LinkType currentTransport(void){
     }@catch(id error){}
     return LinkUnknown;
 }
-static BOOL currentLowLatency(void){
-    @try {
-        id config=currentConfiguration();
-        return [[config valueForKey:@"transport"] intValue]==2&&[[config valueForKey:@"lowLatency"] boolValue];
-    }@catch(id error){return NO;}
-}
 static inline NSString *activePadIdentifier(void){
     @try {
         NSArray *devices=sessionManager().connectedDevices;

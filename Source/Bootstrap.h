@@ -26,7 +26,7 @@ static int startSolo(const char *exe){
     spec.greenPrimary=CGPointMake(.30,.60);spec.bluePrimary=CGPointMake(.15,.06);
     __attribute__((objc_precise_lifetime)) id<VirtualOutput> bridge=
         [(id<VirtualOutput>)[NSClassFromString(@"CGVirtualDisplay") alloc]initWithDescriptor:spec];
-    if(!bridge||!bridgeMode(bridge,(Geometry){1920,1080,1},60))return 37;
+    if(!bridge||!bridgeMode(bridge,(Geometry){1920,1080,1},120))return 37;
     spin(1.2);
     if(stopped()||!unlockedConsole()||soleUSBPad()!=cable||!bridge.displayID)return 35;
     NSURL *url=[NSURL fileURLWithPath:[NSString stringWithUTF8String:exe]];

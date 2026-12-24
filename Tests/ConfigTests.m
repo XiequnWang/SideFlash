@@ -19,13 +19,10 @@ int main(void){@autoreleasepool{
     if(!dlopen("/System/Library/PrivateFrameworks/SidecarCore.framework/SidecarCore",RTLD_LAZY)){
         puts("SKIP Sidecar framework unavailable");return 0;
     }
-    for(int low=0;low<2;low++){
-        id cfg=makeConfig(low);
-        if(low&&!cfg){puts("SKIP low latency unavailable");continue;}
-        assert([property(cfg,@"transport") intValue]==2);
-        assert([property(cfg,@"framerate") intValue]==60);
-        if(low)assert([property(cfg,@"lowLatency") boolValue]);
-    }
-    puts("PASS single wired configuration with optional low latency, no connection changes");
+    id cfg=makeConfig();
+    assert([property(cfg,@"transport") intValue]==2);
+    assert([property(cfg,@"framerate") intValue]==60);
+    assert(![property(cfg,@"lowLatency") boolValue]);
+    puts("PASS standard wired configuration without a latency override");
     return 0;
 }}

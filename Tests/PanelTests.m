@@ -11,14 +11,13 @@
 - (void)terminate {self.cancelled=YES;self.running=NO;}
 @end
 @interface TestPanel:PadSwitch
-@property BOOL mockWireless,mockLow;
+@property BOOL mockWireless;
 @property PanelSupport mockPanel;
 @end
 @implementation TestPanel
 - (PanelSupport)panelSupport {return self.mockPanel;}
 - (BOOL)hasFastMirror {return self.phase==Live&&!_waitingMirror;}
 - (LinkType)panelTransport { return self.mockWireless?LinkWireless:LinkWired; }
-- (BOOL)sessionLowLatency {return self.mockLow;}
 - (void)test {
     assert(panelForModel(@"iPad13,8")==PanelProMotion&&panelForModel(@"iPad7,3")==PanelProMotion);
     assert(panelForModel(@"iPad17,4")==PanelProMotion&&panelForModel(@"iPad16,5")==PanelProMotion);
@@ -70,11 +69,16 @@
         assert(NSHeight(_panel.contentView.bounds)==(i==0?353:i==1?646:568));
         assert(NSContainsRect(_panel.contentView.bounds,_pages[i].frame));
     }
-    _low=YES;self.mockLow=NO;[self refreshTools];assert([_latencyNote.stringValue containsString:@"next new USB"]);
-    if(displays(NO)){
-        self.mockLow=YES;[self refreshTools];assert([_latencyNote.stringValue containsString:@"requested for this USB"]);
-        _low=NO;[self refreshTools];assert([_latencyNote.stringValue containsString:@"Still active"]);
-    }
+    assert(_iconSwitch.state==NSControlStateValueOn&&_actionsButton.hidden);
+    _iconSwitch.state=NSControlStateValueOff;[self iconChange:_iconSwitch];
+    assert(_hideIcon&&!_actionsButton.hidden&&[NSUserDefaults.standardUserDefaults boolForKey:@"HideMenuBarIcon"]);
+    assert([[self makeMenu] itemWithTitle:@"Quit"]);
+    [self applicationShouldHandleReopen:NSApp hasVisibleWindows:NO];[self cancelToolsRequest];
+    assert(_page==1&&_tabs.selectedSegment==1);
+    _iconSwitch.state=NSControlStateValueOn;[self iconChange:_iconSwitch];
+    assert(!_hideIcon&&_actionsButton.hidden);
+    _tabs.selectedSegment=0;[self selectPage:_tabs];
+    puts("PASS hidden icon, menu access, reopen to settings and restore");
     for(int i=0;i<4;i++){
         ProbeDouble *d=[ProbeDouble new];d.running=YES;
         _probe=(NSTask *)d;

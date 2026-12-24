@@ -17,19 +17,13 @@ static id controlledPad(void){
 static int transport(id dev){
     return dev?[property([mgr configForDevice:dev],@"transport") intValue]:0;
 }
-// A streaming preference is supplied only when creating a USB session.
-// The virtual display driver never disconnects or renegotiates that session.
-static id makeConfig(BOOL low){
+// Keep the native USB configuration. The virtual display drives the render rate.
+static id makeConfig(void){
     id cfg=[NSClassFromString(@"SidecarDisplayConfig") new];
     if(![cfg respondsToSelector:NSSelectorFromString(@"setTransport:")]||
        ![cfg respondsToSelector:NSSelectorFromString(@"setFramerate:")])return nil;
     [cfg setValue:@2 forKey:@"transport"];
     [cfg setValue:@60 forKey:@"framerate"];
-    if(low){
-        if(![cfg respondsToSelector:NSSelectorFromString(@"setLowLatency:")])return nil;
-        [cfg setValue:@YES forKey:@"lowLatency"];
-        if(![property(cfg,@"lowLatency") boolValue])return nil;
-    }
     return [property(cfg,@"transport") intValue]==2&&[property(cfg,@"framerate") intValue]==60?cfg:nil;
 }
 static BOOL disconnectPad(id device) {

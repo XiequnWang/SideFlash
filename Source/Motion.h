@@ -8,7 +8,7 @@ static inline ScreenID motionDisplay(void) {
     if(CGDisplayIsMain(d)){
         // The only main display eligible for a moving target is the confirmed
         // virtual source of this iPad. Never animate a physical Mac display.
-        return d!=pad && CGDisplayVendorNumber(d)==1439 && CGDisplayModelNumber(d)==602 &&
+        return d!=pad && CGDisplayVendorNumber(d)==1439 && (CGDisplayModelNumber(d)==602||standardSource(d)) &&
             CGDisplayIsInMirrorSet(d)&&CGDisplayIsOnline(pad)&&CGDisplayIsActive(d)?d:0;
     }
     if(d!=pad&&(CGDisplayVendorNumber(d)!=1439||CGDisplayModelNumber(d)!=120))return 0;

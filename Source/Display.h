@@ -39,21 +39,26 @@ static inline Geometry readGeometry(ScreenID d){
 static inline BOOL primaryEnabled(NSUserDefaults *prefs){
     return [prefs boolForKey:@"SoloUSB"]&&[prefs boolForKey:@"SoloVirtual"];
 }
-static inline BOOL otherDesktop(ScreenID padID){
+static inline BOOL otherDesktopExcept(ScreenID padID,ScreenID sourceID){
     ScreenID ids[32];uint32_t count=0;
     // When display enumeration fails, do not attempt to create a bootstrap.
     if(CGGetOnlineDisplayList(32,ids,&count)!=kCGErrorSuccess)return YES;
     for(unsigned i=0;i<count;i++){
-        ScreenID d=ids[i];if(d==padID)continue;
+        ScreenID d=ids[i];if(d==padID||d==sourceID)continue;
         if(CGDisplayIsBuiltin(d)||!placeholderDisplay(CGDisplayVendorNumber(d),CGDisplayModelNumber(d)))return YES;
     }
     return NO;
+}
+static inline BOOL otherDesktop(ScreenID padID){return otherDesktopExcept(padID,0);}
+static inline BOOL standardSource(ScreenID d){
+    return d&&CGDisplayVendorNumber(d)==1439&&CGDisplayModelNumber(d)==120;
 }
 static inline BOOL soleDisplay(void){
     ScreenID d=displays(NO);
     ScreenID main=CGMainDisplayID();
     BOOL primaryBridge=main&&CGDisplayVendorNumber(main)==1439&&CGDisplayModelNumber(main)==602;
-    return d && (CGDisplayIsMain(d)||primaryBridge||!otherDesktop(d));
+    BOOL promoted=standardSource(main)&&d&&CGDisplayMirrorsDisplay(d)==main&&!otherDesktopExcept(d,main);
+    return d && (CGDisplayIsMain(d)||primaryBridge||promoted||!otherDesktop(d));
 }
 static inline BOOL unlockedConsole(void){
     NSDictionary *info=CFBridgingRelease(CGSessionCopyCurrentDictionary());

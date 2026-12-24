@@ -55,6 +55,15 @@ int main(void){
     for(int i=0;i<64;i++){
         assert(mayBootstrap(i&1,i&2,i&4,i&8,i&16,i&32)==(i==15));
     }
+    ConnectionPolicy active={.enabled=true,.cable=71};
+    for(unsigned i=0;i<16;i++)
+        assert(canTransferDesktop(active,i&1,i&2,i&4,i&8,71)==(i==15));
+    assert(!canTransferDesktop(active,1,1,1,1,72)&&!canTransferDesktop(active,1,1,1,1,0));
+    active.asleep=true;assert(!canTransferDesktop(active,1,1,1,1,71));
+    active.asleep=false;active.wakeWindow=true;assert(!canTransferDesktop(active,1,1,1,1,71));
+    active.wakeWindow=false;pauseConnection(&active);assert(!canTransferDesktop(active,1,1,1,1,71));
+    setAutomatic(&active,false);assert(!canTransferDesktop(active,1,1,1,1,71));
+    puts("PASS monitor removal only for opted-in active paired USB, awake and unlocked");
     assert(placeholderDisplay(0x756e6b6e,0x76697274)&&placeholderDisplay(UINT32_MAX,0));
     assert(!placeholderDisplay(0x6161706c,0x69506164)&&!placeholderDisplay(1439,120));
     assert(allowUSBMeter(LinkWired,true,false,false)&&!allowUSBMeter(LinkWireless,true,false,false));

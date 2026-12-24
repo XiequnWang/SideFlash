@@ -33,7 +33,7 @@ For an iPad-only issue, connect a working monitor before quitting SideFlash. Nev
 
 ## Comparing frame rates
 
-1. Use a fixed display layout and scaling. Keep the same iPad, connection, content and Low latency setting.
+1. Use a fixed display layout and scaling. Keep the same iPad, connection and content. Record whether the session started with a monitor or in iPad-only mode.
 2. With a separate monitor connected, choose **Turn off high refresh** and leave native Sidecar connected. Run **Settings → FPS → Test FPS** with the test pattern visible.
 3. Turn high refresh on, let the USB connection settle and repeat. Run several trials and report the range. Use USB to compare the iPad receiver. On Wi-Fi only the Mac's encoding rate is available.
 4. Record the measurement stage, displayed count and sample duration if available. Divide total displayed frames by total seconds for a time-weighted rate. Video RTT cannot establish input latency.

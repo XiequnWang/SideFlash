@@ -33,11 +33,15 @@
     [NSUserDefaults.standardUserDefaults setBool:_hotkey!=NULL forKey:@"PanelShortcut"];
     [self refreshTools];
 }
-- (void)lowChange:(NSSwitch *)sender {
-    _low=(sender.state==NSControlStateValueOn);
-    [NSUserDefaults.standardUserDefaults setBool:_low forKey:@"RequestLowLatency"];
-    [NSUserDefaults.standardUserDefaults synchronize];
-    [self refreshTools];
+- (void)showActions:(NSButton *)sender {
+    NSMenu *menu=[self makeMenu];
+    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMaxX(sender.bounds)-menu.size.width,-4) inView:sender];
+}
+- (void)iconChange:(NSSwitch *)sender {
+    _hideIcon=sender.state!=NSControlStateValueOn;
+    [NSUserDefaults.standardUserDefaults setBool:_hideIcon forKey:@"HideMenuBarIcon"];
+    _item.visible=!_hideIcon;
+    [self drawState];
 }
 - (void)scaleChange:(NSPopUpButton *)sender {
     if(_probe||_media||soleDisplay()||(_phase!=Idle&&_phase!=Live))return;
@@ -122,7 +126,6 @@
 }
 - (void)windowDidBecomeKey:(NSNotification *)note {if(note.object==_panel)[self refreshTools];}
 - (LinkType)panelTransport { return currentTransport(); }
-- (BOOL)sessionLowLatency { return currentLowLatency(); }
 - (void)refreshTools {
     if(!_panel)return;
     BOOL active=_phase==Live, ready=(_phase==Idle||active)&&!_waitingMirror,testing=_probe||_media;
@@ -141,8 +144,6 @@
     NSString *size=geometryText();
     if(active&&_soloActive)size=[L(@"单屏  ·  ",@"iPad only  ·  ") stringByAppendingString:size];
     else if(size.length&&active)size=[L(@"虚拟屏  ·  ",@"Virtual  ·  ") stringByAppendingString:size];
-    BOOL liveLow=link==LinkWired&&[self sessionLowLatency];
-    if(liveLow&&size.length)size=[size stringByAppendingString:L(@"  ·  已请求低延迟",@"  ·  Low latency requested")];
     _modeLine.stringValue=_issue?:(size.length?size:solo?L(@"iPad 单屏",@"iPad only"):L(@"从菜单栏连接 iPad，支持 USB 和 Wi-Fi",@"Connect iPad via USB or Wi-Fi from the menu bar"));
     if(!size.length&&!_issue&&!solo&&_plan.paused)_modeLine.stringValue=L(@"开启高刷或重新插线恢复",@"Turn on high refresh or reattach the USB cable to resume");
     _modeLine.toolTip=_modeLine.stringValue;
@@ -201,14 +202,9 @@
     NSUInteger index=custom?[_choices indexOfObject:custom]:NSNotFound;
     [_scales selectItemAtIndex:index==NSNotFound?0:(NSInteger)index+1];
     _scales.enabled=_choices.count && ready && !testing&&!solo;
-    _lowSwitch.state=_low?NSControlStateValueOn:NSControlStateValueOff;
-    _lowSwitch.enabled=ready&&!testing&&!solo;
-    _latencyNote.stringValue=solo?L(@"单屏使用默认串流。低延迟仅适用于新建的双屏 USB 连接。",@"iPad only uses default streaming. Low latency applies to new dual-display USB sessions."):
-        liveLow&&_low?
-        L(@"当前 USB 连接已请求低延迟。开关高刷时会保持连接。",@"Low latency was requested for this USB session. Toggling high refresh keeps the connection."):
-        liveLow?L(@"本次连接仍保留低延迟请求。下次由应用新建 USB 随航连接时关闭。",@"Still active on this session. The next USB connection started by the app will use default latency."):
-        _low?L(@"下次由应用新建 USB 随航连接时请求降低延迟。不会打断当前连接。",@"Requested on the next new USB session started by the app. The current session stays connected."):
-        L(@"在新建 USB 随航连接时请求降低延迟。实际效果因设备而异。",@"Ask Sidecar to reduce latency on new USB sessions. Results vary by device.");
+    _iconSwitch.state=_hideIcon?NSControlStateValueOff:NSControlStateValueOn;
+    _actionsButton.hidden=!_hideIcon;
+    [_linkBadge setFrameOrigin:NSMakePoint(_hideIcon?362:397,NSMinY(_linkBadge.frame))];
     _mainSwitch.state=_ignoreMain?NSControlStateValueOff:NSControlStateValueOn;
     _mainSwitch.enabled=ready&&!solo;
     _mainNote.textColor=_displayWarning?NSColor.systemOrangeColor:NSColor.secondaryLabelColor;
@@ -222,7 +218,7 @@
         !_plan.enabled?L(@"请先在菜单栏打开「USB 自动连接」。单屏需要 Mac 已登录并解锁，且 iPad 已通过有线配对。",@"Turn on USB auto-connect in the menu bar first. Pair over USB and keep the Mac signed in and unlocked."):
         _allowSolo&&![NSUserDefaults.standardUserDefaults stringForKey:@"PairedSidecarID"].length?
         L(@"请先保留主屏，通过菜单栏用 USB 连接一次 iPad。",@"Keep the monitor connected and pair your iPad over USB first."):
-        L(@"没有其他显示器时，插线将 120 Hz 虚拟主屏镜像到 iPad。请在 15 秒内确认保留。",@"With no monitor, connect iPad over USB to mirror a 120 Hz virtual display. Confirm within 15 seconds.");
+        L(@"USB 高刷时可直接拔主屏，也可先拔主屏再接 iPad。请在 15 秒内确认保留 120 Hz 虚拟主屏。",@"Unplug the monitor during USB high refresh, or connect iPad by USB afterwards. Confirm the 120 Hz display within 15 seconds.");
     _soloSwitch.toolTip=L(@"仅在 Mac 已登录并解锁时可用。首次使用请准备能接回的显示器。",@"Requires a signed-in, unlocked Mac. Keep a monitor ready for the first connection.");
     _keySwitch.state=_hotkey?NSControlStateValueOn:NSControlStateValueOff;
     SMAppServiceStatus st=SMAppService.mainAppService.status;

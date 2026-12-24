@@ -8,22 +8,18 @@ static void soloChanged(ScreenID d,CGDisplayChangeSummaryFlags flags,void *conte
 }
 static BOOL soloPair(BOOL mirrored){
     BOOL ours=source&&pad&&source!=pad&&CGDisplayIsOnline(source)&&
-        CGDisplayVendorNumber(source)==1439&&CGDisplayModelNumber(source)==602;
-    BOOL extra=NO;
-    ScreenID ids[32];uint32_t count=0;
-    if(!ours||atomic_load(&topologyLost)||CGGetOnlineDisplayList(32,ids,&count)!=kCGErrorSuccess)return NO;
-    for(unsigned i=0;i<count;i++){
-        ScreenID d=ids[i];
-        if(d!=pad&&d!=source && (CGDisplayIsBuiltin(d)||!placeholderDisplay(CGDisplayVendorNumber(d),CGDisplayModelNumber(d))))extra=YES;
-    }
+        CGDisplayVendorNumber(source)==1439&&(CGDisplayModelNumber(source)==602||standardSource(source));
+    if(!ours||atomic_load(&topologyLost))return NO;
+    BOOL extra=otherDesktopExcept(pad,source);
     BOOL match=CGDisplayMirrorsDisplay(pad)==source;
     if(!mirrored && !CGDisplayIsInMirrorSet(pad)&&!CGDisplayIsInMirrorSet(source))match=YES;
     return soloMirrorTarget(ours,CGMainDisplayID()==source,extra,displays(NO)==pad,match,modeIsGood(source));
 }
-static int mirrorPrimary(uint64_t cable){
+static int mirrorPrimary(uint64_t cable,BOOL promoted){
     NSUserDefaults *pref=[[NSUserDefaults alloc]initWithSuiteName:@"local.sidecar.refreshswitch"];
+    if(promoted!=standardSource(source))return 38;
     if(!cable||cable!=soleUSBPad()||!primaryEnabled(pref)||
-       [pref boolForKey:@"DisableUSBAutoJoin"]||!unlockedConsole()||stopped()||!soloPair(NO))return 38;
+       [pref boolForKey:@"DisableUSBAutoJoin"]||!unlockedConsole()||stopped()||!soloPair(promoted))return 38;
     if(CGDisplayRegisterReconfigurationCallback(soloChanged,NULL)!=kCGErrorSuccess)return 38;
     @try{
         if(CGDisplayMirrorsDisplay(pad)!=source &&
@@ -32,7 +28,7 @@ static int mirrorPrimary(uint64_t cable){
         if(!soloPair(YES)||stopped()||!unlockedConsole()||soleUSBPad()!=cable)return 38;
         BOOL approved=NO;
         double start=NSProcessInfo.processInfo.systemUptime;
-        puts("READY");fflush(stdout);
+        puts(promoted?"PRIMARY":"READY");fflush(stdout);
         while(!exitRequested && getppid()!=1)@autoreleasepool{
             double elapsed=NSProcessInfo.processInfo.systemUptime-start;
             SoloDecision action=soloDecision(soleUSBPad()==cable,soloPair(YES),!exitRequested,approved,elapsed);
@@ -51,7 +47,7 @@ static int mirrorPrimary(uint64_t cable){
         return 0;
     }@finally{
         CGDisplayRemoveReconfigurationCallback(soloChanged,NULL);
-        if(CGDisplayIsOnline(pad)&&CGDisplayMirrorsDisplay(pad)==source&&CGDisplayVendorNumber(source)==1439&&CGDisplayModelNumber(source)==602){
+        if(!promoted&&CGDisplayIsOnline(pad)&&CGDisplayMirrorsDisplay(pad)==source&&CGDisplayVendorNumber(source)==1439&&CGDisplayModelNumber(source)==602){
             apply(^CGError(CGDisplayConfigRef c){return CGConfigureDisplayMirrorOfDisplay(c,pad,kCGNullDirectDisplay);});
             spin(.4);
         }

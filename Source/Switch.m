@@ -22,7 +22,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSTimer *_glyphTimer;
     NSSwitch *_mainSwitch;
     NSTextField *_mainNote;
-    BOOL _low,_allowSolo,_soloActive;
+    BOOL _hideIcon,_allowSolo,_soloActive;
     NSInteger _page;
     NSArray<NSView *> *_pages;
     NSSegmentedControl *_tabs;
@@ -34,15 +34,17 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     uint64_t _keptCable;
     NSPanel *_confirmPanel;
     NSTimer *_confirmTimer;
-    uint64_t _autoCable;
+    uint64_t _autoCable,_handoverCable;
+    ScreenID _liveSource;
     int _issueCode;
     NSWindow *_panel;
     NSNumber *_requestedScreen;
     NSPopUpButton *_scales;
     NSArray<NSString *> *_choices;
-    NSTextField *_statusLine,*_modeLine,*_latencyNote,*_displayFPS,*_rttValue,*_hint;
+    NSTextField *_statusLine,*_modeLine,*_displayFPS,*_rttValue,*_hint;
     NSButton *_checkButton;
-    NSSwitch *_keySwitch,*_loginSwitch,*_lowSwitch;
+    NSSwitch *_keySwitch,*_loginSwitch,*_iconSwitch;
+    NSButton *_actionsButton;
     NSProgressIndicator *_timerBar;
     NSPanel *_motion;
     NSTask *_probe,*_media;
@@ -76,7 +78,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (BOOL)hasFastMirror;
 - (void)rememberTransport;
 - (void)showTools:(id)sender;
+- (NSMenu *)makeMenu;
 - (void)refreshTools;
+- (void)confirmPrimary;
+- (void)prepareSoloFallback;
 - (void)cancelProbe;
 - (void)failure:(int)code;
 - (NSString *)text;
@@ -110,6 +115,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     NSUserDefaults *prefs=NSUserDefaults.standardUserDefaults;
     showEnglish=[prefs objectForKey:@"EnglishUI"]?[prefs boolForKey:@"EnglishUI"]:![NSLocale.preferredLanguages.firstObject hasPrefix:@"zh"];
+    _hideIcon=[prefs boolForKey:@"HideMenuBarIcon"];
+    _item.visible=!_hideIcon;
     _ignoreMain=[prefs boolForKey:@"DisableMainProtection"];
     _allowSolo=primaryEnabled(prefs);
     (void)currentTransport();
@@ -129,6 +136,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     }
 }
 - (BOOL)applicationShouldHandleReopen:(NSApplication*)app hasVisibleWindows:(BOOL)windows {
+    if(_hideIcon&&!_probe&&!_media){
+        if(_panel){_tabs.selectedSegment=1;[self selectPage:_tabs];}
+        else _page=1;
+    }
     [self showTools:nil];
     return NO;
 }
@@ -213,7 +224,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (void)drawState {
     NSStatusBarButton *b=_item.button;
     [self refreshTools];
-    if(!b)return;
+    if(!b||_hideIcon){[self stopGlyphMotion];return;}
     StatusGlyph mark=[self glyph];
     [self showGlyph:mark];
     NSString *description=[NSString stringWithFormat:@"SideFlash · %@",[self text]];
@@ -384,6 +395,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 }
 - (void)finished:(NSTask*)job {
     if(job!=_worker)return;
+    if(job.terminationStatus==15)[self prepareSoloFallback];
+    _liveSource=0;
     [self forgetChange];_liveID=nil;_liveLink=LinkUnknown;
     [self closeConfirmation];
     Mode was=_current;
@@ -393,7 +406,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     int rc=job.terminationStatus;
     if(rc==15){
         [self usbUpdated];
-        lostConnection(&_plan);
+        if(!_handoverCable)lostConnection(&_plan);
     }
     BOOL retry=NO;
     if(was==Connect){
@@ -423,6 +436,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     }
     if(was==Disconnect||was==DisconnectWiFi)pauseConnection(&_plan);
     [self drawState];
+    if(_handoverCable&&!_quitting)
+        [self performSelector:@selector(recoverAfterMonitorLoss) withObject:nil afterDelay:1.0];
     if(_quitting){_awaitingQuit=YES;[self settleDisplay];return;}
     if(next!=Off && !rc)[self launch:next continuing:YES];
     else {[self settleDisplay];[self scheduleAuto:retry?3:1.5];}
@@ -492,10 +507,12 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         char line[24];
         while(fgets(line,sizeof(line),events)){
             BOOL lost=!strcmp(line,"LOST\n");
-            if(!lost&&strcmp(line,"READY\n"))continue;
+            BOOL promoted=!strcmp(line,"PRIMARY\n");
+            if(!lost&&!promoted&&strcmp(line,"READY\n"))continue;
             dispatch_async(dispatch_get_main_queue(),^{
                 PadSwitch *owner=weak;
                 if(!owner||owner.worker!=job||owner.quitting)return;
+                if(promoted){[owner acceptPromotedMirror];return;}
                 if(lost){[owner lostMirror];return;}
                 if(owner.phase!=Starting)return;
                 owner->_plan.pending=false;owner->_plan.wakeWindow=false;owner->_plan.retries=0;

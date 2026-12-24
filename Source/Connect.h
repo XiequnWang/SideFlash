@@ -65,9 +65,7 @@ static int wireSession(BOOL disconnect, BOOL checkOnly,uint64_t requiredCable){
     if(!mgr.connectedDevices.count && !displays(NO)) {
         // Bring a new session up once with its final settings. Only the
         // explicit Disconnect action is allowed to tear down a session.
-        BOOL low=!requiredCable && [store boolForKey:@"RequestLowLatency"];
-        id conf=makeConfig(low);
-        if(!conf&&low)conf=makeConfig(NO);
+        id conf=makeConfig();
         if(!conf)return 30;
         __block BOOL answered=NO, success=NO;
         [mgr connectToDevice:chosen withConfig:conf completion:^(NSError *e){

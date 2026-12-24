@@ -108,6 +108,15 @@ static int mirror(CGPoint anchor){
             while(!stopped()){
                 @autoreleasepool{
                     if(atomic_load(&mirrorRemoved)){rc=15;break;}
+                    // WindowServer can promote the existing mirror source after
+                    // unplug. Keep it alive and never save its temporary origin.
+                    if(CGMainDisplayID()==source&&standardSource(source)&&soloPair(YES)){
+                        uint64_t cable=soleUSBPad();
+                        if(cable&&unlockedConsole()&&primaryEnabled(prefs)&&![prefs boolForKey:@"DisableUSBAutoJoin"]){
+                            rc=mirrorPrimary(cable,YES);
+                            break;
+                        }
+                    }
                     if(!pairValid()||!modeIsGood(source)){
                         if(++missing>=3){rc=15;break;}
                     } else {
@@ -178,7 +187,7 @@ int main(int argc,const char **argv){@autoreleasepool{
             source=atoi(argv[2]);pad=atoi(argv[3]);
             size_t w=atoi(argv[5]),h=atoi(argv[6]),scale=atoi(argv[7]);
             layout=geometry(w,h,w*scale,h*scale);
-            return mirrorPrimary(strtoull(argv[4],NULL,10));
+            return mirrorPrimary(strtoull(argv[4],NULL,10),NO);
         }
         if(argc==4&&!strcmp(argv[1],"attach-known")){
             ScreenID setup=atoi(argv[3]);

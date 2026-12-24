@@ -10,6 +10,10 @@
     _modeLine=labelIn(body,NSMakeRect(83,502+offset,411,18),@"",12,NSFontWeightRegular,NSColor.secondaryLabelColor);
     _linkBadge=labelIn(body,NSMakeRect(397,524+offset,102,20),@"",12,NSFontWeightSemibold,NSColor.systemTealColor);
     _linkBadge.alignment=NSTextAlignmentRight;
+    NSString *actions=L(@"随航菜单",@"SideFlash menu");
+    _actionsButton=[NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"ellipsis.circle" accessibilityDescription:actions] target:self action:@selector(showActions:)];
+    _actionsButton.bordered=NO;_actionsButton.toolTip=actions;
+    _actionsButton.frame=NSMakeRect(473,521+offset,29,27);[body addSubview:_actionsButton];
     _tabs=[NSSegmentedControl segmentedControlWithLabels:@[L(@"帧率",@"FPS"),L(@"设置",@"Settings"),L(@"使用指南",@"Quick start")]
         trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(selectPage:)];
     _tabs.frame=NSMakeRect(20,452+offset,484,32);_tabs.segmentDistribution=NSSegmentDistributionFillEqually;
@@ -95,10 +99,10 @@
     [_scales setAccessibilityLabel:scale];_scales.target=self;_scales.action=@selector(scaleChange:);
     _scales.toolTip=L(@"更改缩放时会短暂重建虚拟屏，随航保持连接。",@"Changing size briefly rebuilds the virtual display.");
     [modes addSubview:_scales];_choices=nil;divider(modes,188);
-    NSString *latency=L(@"低延迟 · 实验性",@"Low latency · Experimental");
-    labelIn(modes,NSMakeRect(21,154,350,20),latency,13,NSFontWeightSemibold,text);
-    _lowSwitch=switchIn(modes,153,latency,self,@selector(lowChange:));
-    _latencyNote=paragraph(modes,NSMakeRect(21,89,435,60),@"");
+    NSString *iconTitle=L(@"在菜单栏显示图标",@"Show in menu bar");
+    labelIn(modes,NSMakeRect(21,154,350,20),iconTitle,13,NSFontWeightSemibold,text);
+    _iconSwitch=switchIn(modes,153,iconTitle,self,@selector(iconChange:));
+    paragraph(modes,NSMakeRect(21,92,435,53),L(@"隐藏后，重新打开 SideFlash 即可找回设置。点窗口右上角的「⋯」可管理连接或退出。",@"When hidden, reopen SideFlash to access settings. Use the ••• menu at the top right to manage connections or quit."));
     divider(modes,86);
     NSString *protect=L(@"保持主屏设置",@"Keep main display settings");
     labelIn(modes,NSMakeRect(21,51,350,20),protect,13,NSFontWeightSemibold,text);
@@ -133,8 +137,8 @@
         ![NSUserDefaults.standardUserDefaults stringForKey:@"PairedSidecarID"].length?
         L(@"先在接有显示器时用 USB 连接一次 iPad。",@"Connect your iPad over USB once with the monitor attached."):
         L(@"Mac 须已登录、解锁并保持唤醒。备好能接回的显示器。",@"Keep the Mac signed in, awake and unlocked. Have a monitor ready.");
-    NSString *steps=L(@"1. 打开「iPad 单屏」，保持 Mac 已登录并解锁，键鼠连接到 Mac。\\n\\n2. 如已连接，先点「断开并暂停」。拔掉 iPad 的 USB 线，再拔显示器信号线。\\n\\n3. 等 5 秒，解锁 iPad 并插回 USB。在 15 秒内点「保留虚拟主屏」。没有画面就接回显示器。\\n\\n保留后可在「帧率」检测 iPad 显示帧率。退出应用前先接回显示器。单屏不支持开机登录。",
-                      @"1. Enable iPad only. Keep the Mac signed in and unlocked with a keyboard and mouse connected.\\n\\n2. If connected, choose Disconnect & pause. Unplug iPad USB first, then the monitor cable.\\n\\n3. Wait 5 seconds. Unlock iPad and reconnect USB. Click Keep virtual display within 15 seconds. If blank, reconnect the monitor.\\n\\nUse Test FPS after confirming. Reconnect a monitor before quitting. Startup login screens are unavailable.");
+    NSString *steps=L(@"1. 开启「iPad 单屏」，键鼠保持连接到 Mac。\\n\\n2. 如果已经通过 USB 开启高刷，保持 iPad 连线，只拔主屏视频线。也可以先拔主屏，再用 USB 接入已配对的 iPad。\\n\\n3. 在 15 秒内点「保留虚拟主屏」。如果没有画面，接回显示器。\\n\\n退出应用前先接回显示器。单屏不支持开机登录。",
+                      @"1. Enable iPad only. Keep your keyboard and mouse connected to the Mac.\\n\\n2. With high refresh active over USB, unplug only the monitor cable. Or connect the paired iPad by USB after removing the monitor.\\n\\n3. Click Keep virtual display within 15 seconds. If the screen stays blank, reconnect the monitor.\\n\\nReconnect a monitor before quitting. Startup login screens are unavailable.");
     return [NSString stringWithFormat:@"%@\n\n%@",intro,steps];
 }
 - (void)soloHelp:(id)sender {

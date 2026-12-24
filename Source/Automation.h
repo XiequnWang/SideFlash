@@ -1,4 +1,35 @@
 // Methods of PadSwitch. All changes run on the main thread.
+- (BOOL)mayTransferDesktop {
+    NSString *key=canonicalID([NSUserDefaults.standardUserDefaults stringForKey:@"PairedSidecarID"]);
+    return !_quitting&&!_tryingPrimary&&_phase==Live&&_current==Standard&&
+        canTransferDesktop(_plan,_allowSolo,!_locked&&unlockedConsole(),[_liveID isEqual:key],
+                           _liveLink==LinkWired,soleUSBPad());
+}
+- (void)acceptPromotedMirror {
+    if(_phase!=Live||_tryingPrimary)return;
+    if(![self mayTransferDesktop]||[self panelTransport]!=LinkWired||
+       ![activePadIdentifier() isEqual:_liveID]||!soleDisplay()||
+       _liveSource!=CGMainDisplayID()||motionDisplay()!=_liveSource){
+        [self stopThen:Off];return;
+    }
+    _handoverCable=0;[self forgetChange];[self cancelProbe];[self cancelProtection];
+    _soloActive=YES;_tryingPrimary=YES;_primaryKept=NO;
+    [self drawState];[self confirmPrimary];
+}
+- (void)prepareSoloFallback {
+    // Only when *both* the monitor and the native Sidecar display went
+    // away. Do not reconnect on cancellation, sleep, or ordinary USB loss.
+    if(!displays(NO)&&[self mayTransferDesktop]&&!otherDesktopExcept(0,_liveSource))
+        _handoverCable=_plan.cable;
+}
+- (void)recoverAfterMonitorLoss {
+    uint64_t cable=_handoverCable;_handoverCable=0;
+    if(!cable||_phase!=Idle||_worker||_quitting||_locked||!unlockedConsole()||
+       !_allowSolo||!_plan.enabled||_plan.paused||_plan.asleep||_plan.cable!=cable||
+       cable!=soleUSBPad()||displays(NO)||otherDesktop(0))return;
+    _plan.pending=false;
+    [self launch:Connect];
+}
 - (void)forgetPrimary {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(resumeDesktop) object:nil];
     _keptPad=0;_keptCable=0;
@@ -48,6 +79,7 @@
     if(_quitting)return;
     uint64_t now=soleUSBPad();
     if(now==_plan.cable)return;
+    _handoverCable=0;
     [self forgetPrimary];
     [self cancelProbe];_seconds=0;_metrics=(LinkResult){0};_sampleLink=LinkUnknown;_probeIssue=nil;
     [self watchTransport];
@@ -62,6 +94,7 @@
     [self performSelector:@selector(usbUpdated) withObject:nil afterDelay:.55];
 }
 - (void)nap:(NSNotification *)note {
+    _handoverCable=0;
     [self forgetPrimary];
     [self cancelProbe];
     if(_waitingMirror)[self stopThen:Off];else [self forgetChange];
@@ -78,7 +111,7 @@
     [self drawState];[self scheduleAuto:3.5];
 }
 - (void)wakeSettled { _plan.wakeWindow=false; }
-- (void)locked:(NSNotification*)n { _locked=YES;[self forgetPrimary];[self endProtection:NO];[self cancelProbe];if(_waitingMirror)[self stopThen:Off];else [self forgetChange];[self drawState]; }
+- (void)locked:(NSNotification*)n { _locked=YES;_handoverCable=0;[self forgetPrimary];[self endProtection:NO];[self cancelProbe];if(_waitingMirror)[self stopThen:Off];else [self forgetChange];[self drawState]; }
 - (void)unlocked:(NSNotification*)n {
     _locked=NO;[self watchTransport];[self usbUpdated];[self drawState];[self scheduleAuto:1.5];
 }
@@ -105,7 +138,8 @@
             [self lostMirror];return;
         }
     }
-    lostConnection(&_plan);
+    [self prepareSoloFallback];
+    if(!_handoverCable)lostConnection(&_plan);
     [self stopThen:Off];
 }
 - (void)screensChanged:(NSNotification *)n {
@@ -137,7 +171,6 @@
         _fallback.tolerance=1;
     }
     _soloActive=soleDisplay();
-    _low=[NSUserDefaults.standardUserDefaults boolForKey:@"RequestLowLatency"];
     _followCable=![NSUserDefaults.standardUserDefaults boolForKey:@"DisableCableHandoff"];
     _plan.cable=soleUSBPad();
     setAutomatic(&_plan,![NSUserDefaults.standardUserDefaults boolForKey:@"DisableUSBAutoJoin"]);
@@ -156,7 +189,7 @@
     if((_phase!=Live && _phase!=Idle)||soleDisplay())return;
     Mode action=currentTransport()==LinkWireless?DisconnectWiFi:Disconnect;
     if(action==DisconnectWiFi&&!noUSBPad())return;
-    pauseConnection(&_plan);
+    _handoverCable=0;pauseConnection(&_plan);
     if(_phase==Live&&_worker&&!_soloActive&&!_waitingMirror){
         [self protectChange:NO];
         [self forgetChange];[self cancelProbe];_phase=Stopping;_queued=Off;

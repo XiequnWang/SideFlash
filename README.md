@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg"><strong>Download v1.13 DMG · Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg"><strong>Download v1.14 DMG · Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
@@ -27,15 +27,15 @@ No iPad app, subscription or third-party display driver is required.
 
 ## Get SideFlash
 
-**[Download SideFlash 1.13 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
+**[Download SideFlash 1.14 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
 
-1. Double-click `SideFlash-1.13-arm64.dmg` and drag **SideFlash** into **Applications**.
+1. Double-click `SideFlash-1.14-arm64.dmg` and drag **SideFlash** into **Applications**.
 2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
 3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
 
 ### If macOS blocks the first launch
 
-This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.13).
+This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.14).
 
 1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
 2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
@@ -48,9 +48,9 @@ Missing the button? Try opening SideFlash from Applications again, then return t
 <details>
 <summary>Optional · Verify the download or build from source</summary>
 
-Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.13-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.14-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
 
-[Download v1.13 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
+[Download v1.14 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.14.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
 
 1. If needed, run `xcode-select --install` in Terminal and finish the installation.
 2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
@@ -59,7 +59,7 @@ Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases
 If you prefer Git, you can clone and build the release directly.
 
 ```sh
-git clone --depth 1 --branch v1.13 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.14 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -87,12 +87,15 @@ Keep a monitor attached. Confirm [Apple Sidecar](https://support.apple.com/en-us
 | High refresh and HiDPI | Mirror a 120 Hz desktop at the default or a supported scaled size. Double arrows appear once SideFlash verifies the mirror. |
 | Cable switching | Try Wi-Fi when unplugged and prefer USB when reattached. SideFlash tries to keep the virtual display alive for the same paired iPad. |
 | USB auto-connect | Connect on launch, cable attachment or wake after unlock. A manual disconnect pauses automatic attempts. |
+| Menu bar icon | Turn off **Show in menu bar** in Settings. Reopen SideFlash from Finder for settings and the **•••** menu. |
 | Main display protection | After a change, try to restore the same monitor's resolution, refresh rate, HDR and color profile. A brief flash is still possible. |
 | FPS and round trip | Run a moving test for about 20 seconds from **Settings → FPS**. Round trip covers the video link. It does not measure keypress-to-screen delay. |
 
 ### Can I use just an iPad with a Mac mini?
 
 Yes, experimentally. Pair once with a monitor attached, enable **USB auto-connect** and turn on **Settings → iPad only**. The Mac must already be awake, signed in and unlocked with SideFlash running.
+
+With high refresh running over USB, **leave the iPad plugged in and unplug just the monitor**. SideFlash tries to keep the existing 120 Hz mirror. You can also connect the paired iPad over USB after removing the monitor.
 
 **Keep a monitor within reach.** Confirm the virtual primary within 15 seconds. Reconnect the monitor if the desktop disappears or before quitting the app. This mode cannot show startup login or unlock FileVault. [Read the setup and recovery steps first](docs/Guide.md#first-ipad-only-test).
 
@@ -106,9 +109,10 @@ Here are receiver counts from one wired iPad Pro. The first two rows are an earl
 | --- | ---: | ---: | ---: |
 | Native Sidecar | 1,081 | 18.023 s | 59.98 |
 | SideFlash with a separate monitor | 1,985 | 18.011 s | 110.21 |
-| iPad only, three runs combined | 2,703 | 36.045 s | 74.99 |
+| iPad only, starting at 120 Hz | 2,722 | 24.009 s | 113.37 |
+| iPad only, unplugging the monitor during USB high refresh | 1,366 | 12.0115 s | 113.72 |
 
-The three iPad-only runs ranged from 65.1 to 94.5 FPS. The receiver counters cannot confirm physical panel timing. [Frame counts](docs/samples.csv) · [Test notes and limitations](docs/Measurements.md) · [How to reproduce](CONTRIBUTING.md)
+These are short tests on one Mac mini. The previous 60 Hz startup path measured 62.91 FPS in a separate comparison. The receiver counters cannot confirm physical panel timing. [Frame counts](docs/samples.csv) · [Test notes and limitations](docs/Measurements.md) · [How to reproduce](CONTRIBUTING.md)
 
 ## Compatibility and privacy
 

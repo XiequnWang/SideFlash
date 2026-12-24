@@ -11,6 +11,8 @@
     LinkType actual=[self panelTransport];
     if(!key||actual==LinkUnknown)return;
     _liveID=key;_liveLink=actual;
+    ScreenID source=CGDisplayMirrorsDisplay(displays(NO));
+    if(standardSource(source))_liveSource=source;
     if(_route.to==actual&&CGDisplayMirrorsDisplay(displays(NO)))_route=(RouteChange){0};
 }
 - (BOOL)canFollowCable {
@@ -91,6 +93,8 @@
 - (void)lostMirror {
     if(_phase!=Live||_quitting||_soloActive||_waitingMirror)return;
     [self cancelProbe];[self usbUpdated];
+    [self prepareSoloFallback];
+    if(_handoverCable){[self stopThen:Off];return;}
     _waitingMirror=YES;_lostAt=NSProcessInfo.processInfo.systemUptime;
     [self drawState];[self restoreRoute];
 }

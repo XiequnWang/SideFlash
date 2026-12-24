@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg"><strong>下载 v1.13 DMG · Apple 芯片</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg"><strong>下载 v1.14 DMG · Apple 芯片</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">最新版本</a> ·
   <a href="docs/Guide.zh-Hans.md">使用指南</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">反馈问题</a>
@@ -27,15 +27,15 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 
 ## 下载与安装
 
-**[下载 SideFlash 1.13 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
+**[下载 SideFlash 1.14 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
 
-1. 双击下载的 `SideFlash-1.13-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
+1. 双击下载的 `SideFlash-1.14-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
 2. 等拷贝完成，推出磁盘映像。在 Finder 的「应用程序」中双击 **SideFlash**。
 3. 在屏幕顶部的菜单栏找到 iPad 图标，点开就可以连接。应用没有常驻程序坞图标。
 
 ### 首次打开时被 macOS 拦截
 
-这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.13)并信任该应用时，才继续以下步骤。
+这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.14)并信任该应用时，才继续以下步骤。
 
 1. 关闭提示，依次点开苹果菜单 → **系统设置（System Settings）→ 隐私与安全性（Privacy & Security）**。
 2. 向下滚动到 **安全性（Security）**，找到提到 **SideFlash** 的提示，点击 **仍要打开（Open Anyway）**。
@@ -48,9 +48,9 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 <details>
 <summary>可选 · 校验下载文件或从源码构建</summary>
 
-从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.13-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
+从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.14-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
 
-[下载 v1.13 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
+[下载 v1.14 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.14.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
 
 1. 如果还没装命令行工具，在终端执行 `xcode-select --install`，按提示完成安装。
 2. 解压源码。在终端输入 `cd` 并加一个空格，把解压后的文件夹拖进终端，再按回车。
@@ -59,7 +59,7 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 习惯使用 Git 的话，也可以直接克隆并构建这个版本。
 
 ```sh
-git clone --depth 1 --branch v1.13 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.14 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -85,12 +85,15 @@ sh Source/make.sh
 | 高刷与 HiDPI | 以 120 Hz 创建虚拟屏，默认跟随随航缩放，也可自选兼容的显示尺寸。确认镜像生效后，图标显示双箭头。 |
 | 有线与无线切换 | 拔线时尝试转到 Wi-Fi，插线时优先用 USB。切换过程中会尽量保留同一台已配对 iPad 的虚拟屏。 |
 | USB 自动连接 | 应用启动、接入数据线、唤醒解锁后尝试连接。手动断开后暂停。 |
+| 菜单栏图标 | 在设置中关闭「在菜单栏显示图标」。从访达重新打开 SideFlash 可进入设置，点右上角「⋯」可使用原来的菜单。 |
 | 保持主屏设置 | 切换后尝试恢复同一块主屏的分辨率、刷新率、HDR 和色彩描述文件。显示器仍可能短闪。 |
 | 帧率与往返时间 | 在「设置 → 帧率」中启动约 20 秒的滚动检测。往返时间只覆盖视频链路，不能据此推算从按键到屏幕亮起的延迟。 |
 
 ### Mac mini 可以只接一台 iPad 吗？
 
 可以尝试实验性的「iPad 单屏」。先接着显示器完成一次 USB 配对，开启「USB 自动连接」和「设置 → iPad 单屏」。Mac 需已登录、解锁并保持唤醒，SideFlash 需在运行。
+
+已经通过 USB 开启高刷时，**保持 iPad 连线，只拔主屏视频线**。SideFlash 会尝试沿用当前 120 Hz 镜像。也可以先拔显示器，再用 USB 接入已配对的 iPad。
 
 **请备好随时能接回的显示器。** 看到桌面后需在 15 秒内确认保留虚拟主屏。若画面消失或准备退出应用，请接回实体显示器。此功能无法显示开机登录界面或解锁 FileVault。[先看单屏测试与恢复步骤](docs/Guide.zh-Hans.md#无线与单屏)。
 
@@ -104,9 +107,10 @@ sh Source/make.sh
 | --- | ---: | ---: | ---: |
 | 原生随航 | 1,081 | 18.023 秒 | 59.98 |
 | SideFlash 双屏高刷 | 1,985 | 18.011 秒 | 110.21 |
-| iPad 单屏，三轮合计 | 2,703 | 36.045 秒 | 74.99 |
+| 单屏，从 120 Hz 启动 | 2,722 | 24.009 秒 | 113.37 |
+| 单屏，USB 高刷时直接拔主屏 | 1,366 | 12.0115 秒 | 113.72 |
 
-单屏三轮分别为 65.1、94.5 和 65.4 FPS。接收端计数无法确认物理面板每一帧的实际呈现时刻。[原始计数](docs/samples.csv) · [测量方法与局限](docs/Measurements.md) · [参与测试](docs/Contributing.md)
+同一台 Mac mini 的短时对照中，原先从 60 Hz 启动的单屏路径测得 62.91 FPS。接收端计数无法确认物理面板每一帧的实际呈现时刻。[原始计数](docs/samples.csv) · [测量方法与局限](docs/Measurements.md) · [参与测试](docs/Contributing.md)
 
 ## 兼容性与隐私
 

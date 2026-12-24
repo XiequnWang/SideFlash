@@ -81,6 +81,18 @@
         assert(self.phase==phase && self.current==mode && memcmp(&_plan,&before,sizeof(before))==0);
     }
 }
+- (void)testVisibility {
+    assert(self.item.visible);
+    NSSwitch *toggle=[NSSwitch new];
+    toggle.state=NSControlStateValueOff;[self iconChange:toggle];spin(.12);
+    assert(!self.item.visible&&!_glyphTimer);
+    [self applicationShouldHandleReopen:NSApp hasVisibleWindows:NO];[self cancelToolsRequest];
+    assert(_page==1);
+    toggle.state=NSControlStateValueOn;[self iconChange:toggle];spin(.12);
+    assert(self.item.visible&&self.item.button.target==self&&self.item.button.image);
+    assert(!self.worker);
+    puts("PASS status item hides, reopen selects settings, restore preserves button action");
+}
 - (void)testIndicators {
     self.phase=Idle;self.current=Off;self.issue=nil;
     _plan=(ConnectionPolicy){.enabled=true,.cable=1,.paused=true};
@@ -194,6 +206,7 @@ int main(void){@autoreleasepool{
     for(int i=0;i<GlyphCount;i++)[p testState:i];
     [p testIndicators];
     [p testMotion];
+    [p testVisibility];
     [NSStatusBar.systemStatusBar removeStatusItem:p.item];
     printf("PASS %ld local AppKit mouse actions in %ld states, both buttons open identical menu, no status changes, tooltip & accessibility label present\n",p.menuCount,(NSInteger)GlyphCount);
 }}

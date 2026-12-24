@@ -13,7 +13,10 @@ int main(int argc,const char **argv){@autoreleasepool{
     alarm(12);
     if(argc==10&&!strcmp(argv[1],"mirror")){
         printf("READY %s\n",argv[3]);fflush(stdout);
-        while(!stopped())spin(.025);
+        char action=0;
+        while(read(STDIN_FILENO,&action,1)==1){
+            assert(action=='K');puts("KEPT");fflush(stdout);
+        }
         return 0;
     }
     if(argc==2&&!strcmp(argv[1],"owner")){
@@ -30,6 +33,8 @@ int main(int argc,const char **argv){@autoreleasepool{
     FILE *stream=fdopen(dup(output.fileHandleForReading.fileDescriptor),"r");
     assert(stream);
     expectLine(stream,"READY 123456790\n");
+    [control.fileHandleForWriting writeData:[@"K" dataUsingEncoding:NSASCIIStringEncoding]];
+    expectLine(stream,"KEPT\n");
     for(int i=0;i<2;i++){
         [control.fileHandleForWriting writeData:[@"H" dataUsingEncoding:NSASCIIStringEncoding]];
         expectLine(stream,"LOST\n");
@@ -41,6 +46,6 @@ int main(int argc,const char **argv){@autoreleasepool{
     [control.fileHandleForWriting closeFile];
     [owner waitUntilExit];fclose(stream);
     assert(owner.terminationStatus==0);
-    puts("PASS AppKit loss signal, repeated replacement iPad IDs, owner remains alive, pipe close releases child");
+    puts("PASS primary confirmation forwarding, AppKit loss signal, repeated replacement iPad IDs, owner remains alive, pipe close releases child");
     return 0;
 }}

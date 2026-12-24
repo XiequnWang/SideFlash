@@ -50,6 +50,11 @@ static int holdMirror(CGPoint anchor,const char *exe){
                 if(!n&&!exitRequested&&getppid()!=1){spin(.005);continue;}
                 char command=0;
                 if(n>0&&(input.revents&POLLIN)&&read(STDIN_FILENO,&command,1)==1){
+                    if(command=='K'){
+                        // Forward the user's confirmation to the original mirror helper.
+                        if(![life.fileHandleForWriting writeData:[NSData dataWithBytes:&command length:1] error:nil]){status=38;break;}
+                        continue;
+                    }
                     if(command=='H'){handoff=YES;break;}
                     if(command=='U'||command=='W')status=disconnectWhileMirrored(command);
                 }
