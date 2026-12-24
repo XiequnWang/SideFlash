@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg"><strong>Download v1.13 DMG · Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
@@ -26,9 +27,30 @@ No iPad app, subscription or third-party display driver is required.
 
 ## Get SideFlash
 
-**[Download v1.13 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip)** · [Build script](Source/make.sh) · [MIT license](LICENSE)
+**[Download SideFlash 1.13 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
 
-This release ships as source. You can build it locally with Apple's Command Line Tools, without a paid Apple Developer membership. The build uses an ad hoc signature. There is no Developer ID-signed, notarized download for this release. Keep your [macOS security settings](https://support.apple.com/en-us/102445) enabled.
+1. Double-click `SideFlash-1.13-arm64.dmg` and drag **SideFlash** into **Applications**.
+2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
+3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
+
+### If macOS blocks the first launch
+
+This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.13).
+
+1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
+2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
+3. Authenticate if prompted. Check the app name again and click **Open**. This creates an exception for this app only. Leave system security protections enabled.
+
+Missing the button? Try opening SideFlash from Applications again, then return to Privacy & Security. [The button is available for about an hour](https://support.apple.com/guide/mac-help/mh40616/mac). On a managed Mac, contact your administrator.
+
+> **Stop if macOS reports malware, damage or that the app will harm your computer.** Delete that copy and check the source. See [Apple's safety guidance](https://support.apple.com/en-us/102445).
+
+<details>
+<summary>Optional · Verify the download or build from source</summary>
+
+Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.13-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+
+[Download v1.13 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
 
 1. If needed, run `xcode-select --install` in Terminal and finish the installation.
 2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
@@ -41,6 +63,8 @@ git clone --depth 1 --branch v1.13 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
+
+</details>
 
 ## First connection
 

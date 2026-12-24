@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg"><strong>下载 v1.13 DMG · Apple 芯片</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">最新版本</a> ·
   <a href="docs/Guide.zh-Hans.md">使用指南</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">反馈问题</a>
@@ -26,9 +27,30 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 
 ## 下载与安装
 
-**[下载 v1.13 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip)** · [查看构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
+**[下载 SideFlash 1.13 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
 
-首版以源码形式发布。使用 Apple 命令行工具即可在自己的 Mac 上构建，无需付费加入 Apple Developer Program。构建脚本会为应用附加本机临时签名。此版本尚未提供经过 Developer ID 签名和苹果公证的安装包。请保留 [macOS 安全设置](https://support.apple.com/zh-cn/102445)。
+1. 双击下载的 `SideFlash-1.13-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
+2. 等拷贝完成，推出磁盘映像。在 Finder 的「应用程序」中双击 **SideFlash**。
+3. 在屏幕顶部的菜单栏找到 iPad 图标，点开就可以连接。应用没有常驻程序坞图标。
+
+### 首次打开时被 macOS 拦截
+
+这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.13)并信任该应用时，才继续以下步骤。
+
+1. 关闭提示，依次点开苹果菜单 → **系统设置（System Settings）→ 隐私与安全性（Privacy & Security）**。
+2. 向下滚动到 **安全性（Security）**，找到提到 **SideFlash** 的提示，点击 **仍要打开（Open Anyway）**。
+3. 按系统提示验证身份，再次确认应用名称，点击 **打开（Open）**。此操作只为该应用添加例外，无需关闭系统安全保护。
+
+看不到按钮？先从「应用程序」再打开一次 SideFlash，然后回到「隐私与安全性」。[按钮通常只显示约一小时](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。如果是单位管理的 Mac，请联系管理员。
+
+> **请停止安装**　如果提示「将损坏你的电脑」「已损坏」或检测到恶意软件，请勿强行打开。删除该副本，核对来源，参阅 [Apple 安全说明](https://support.apple.com/zh-cn/102445)。
+
+<details>
+<summary>可选 · 校验下载文件或从源码构建</summary>
+
+从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.13/SideFlash-1.13-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.13-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
+
+[下载 v1.13 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
 
 1. 如果还没装命令行工具，在终端执行 `xcode-select --install`，按提示完成安装。
 2. 解压源码。在终端输入 `cd` 并加一个空格，把解压后的文件夹拖进终端，再按回车。
@@ -41,6 +63,8 @@ git clone --depth 1 --branch v1.13 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
+
+</details>
 
 ## 第一次连接
 

@@ -21,7 +21,7 @@ Run the tests from a logged-in graphical desktop. They use a test menu bar item,
 | --- | --- |
 | `sh Tests/run.sh --usb` | Connect one trusted iPad over USB. Checks cable observers and simulated wake events. |
 | `sh Tests/run.sh --windows` | Briefly shows the settings panel and help sheet. Checks focus, reopening, screen selection and restoring a minimized window. |
-| `sh Scripts/package.sh` | Builds and verifies a disk image for local testing. This does not notarize the app. |
+| `sh Scripts/package.sh` | Builds a drag-to-install disk image, verifies it and writes a matching `.dmg.sha256` file. The app is ad hoc signed and has no Apple notarization. |
 
 ## Reporting a problem
 
