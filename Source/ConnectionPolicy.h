@@ -1,0 +1,53 @@
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+// An automatic request is consumed once. There is no "not connected -> connect"
+// polling loop: deliberately closing Sidecar must be respected.
+typedef struct {
+    uint64_t cable;
+    unsigned retries;
+    bool enabled, paused, asleep, wakeWindow, pending;
+} ConnectionPolicy;
+static inline void planStart(ConnectionPolicy *p){
+    p->pending=p->enabled && !p->paused && !p->asleep && p->cable!=0;
+}
+static inline void setAutomatic(ConnectionPolicy *p, bool enabled){
+    p->retries=0;p->enabled=enabled;
+    if(enabled)p->paused=false;
+    planStart(p);
+}
+static inline void pauseConnection(ConnectionPolicy *p){
+    p->retries=0;p->paused=true;p->pending=false;
+}
+static inline void userConnect(ConnectionPolicy *p){
+    p->retries=0;p->paused=false;p->pending=false;
+}
+static inline void changeCable(ConnectionPolicy *p, uint64_t tag){
+    if(tag==p->cable)return;
+    p->retries=0;p->cable=tag;
+    if(!tag) {p->pending=false;return;}
+    // USB devices can be re-enumerated by the OS during wake.
+    if(!p->asleep&&!p->wakeWindow)p->paused=false;
+    planStart(p);
+}
+static inline void sleepNow(ConnectionPolicy *p){
+    p->asleep=true;p->pending=false;p->wakeWindow=false;
+}
+static inline void wakeNow(ConnectionPolicy *p, uint64_t tag){
+    p->retries=0;p->asleep=false;p->wakeWindow=true;p->cable=tag;planStart(p);
+}
+static inline void lostConnection(ConnectionPolicy *p){
+    if(p->cable&&!p->asleep&&!p->wakeWindow&&!p->pending)pauseConnection(p);
+}
+static inline bool takeRequest(ConnectionPolicy *p, bool locked, bool busy){
+    if(!p->pending||!p->enabled||!p->cable||p->asleep||p->paused||locked||busy)return false;
+    p->pending=false;return true;
+}
+// Retry discovery once when the device is still waking. A rejected
+// connection, a changed cable, or an intentional disconnect never loops.
+static inline bool retryDiscovery(ConnectionPolicy *p,int code,uint64_t startedOn){
+    if(code!=33 || !startedOn || p->cable!=startedOn || p->retries || !p->enabled ||
+        p->pending || p->asleep || p->paused)return false;
+    p->retries++;p->pending=true;return true;
+}

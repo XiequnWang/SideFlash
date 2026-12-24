@@ -1,0 +1,13 @@
+mode,source_hz,requested_fps,low_latency,segment,seconds,enqueued,displayed
+standard,120,60,true,1,5.999756,720,636
+standard,120,60,true,2,6.005772,721,708
+standard,120,60,true,3,6.006938,721,617
+standard,120,60,true,4,6.005924,719,715
+standard,120,60,true,5,5.996341,719,634
+standard,120,60,true,6,6.007839,721,670
+requested,120,120,true,1,6.007472,721,720
+requested,120,120,true,2,6.000595,720,608
+requested,120,120,true,3,6.000354,720,704
+requested,120,120,true,4,6.000593,720,643
+requested,120,120,true,5,6.006605,720,622
+requested,120,120,true,6,6.002197,720,700

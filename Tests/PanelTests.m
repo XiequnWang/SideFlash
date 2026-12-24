@@ -1,0 +1,155 @@
+#define main originalSwitch
+#include "Source/Switch.m"
+#undef main
+#import <assert.h>
+@interface ProbeDouble : NSObject
+@property(getter=isRunning) BOOL running;
+@property BOOL cancelled;
+@property int terminationStatus;
+@end
+@implementation ProbeDouble
+- (void)terminate {self.cancelled=YES;self.running=NO;}
+@end
+@interface TestPanel:PadSwitch
+@property BOOL mockWireless,mockLow;
+@property PanelSupport mockPanel;
+@end
+@implementation TestPanel
+- (PanelSupport)panelSupport {return self.mockPanel;}
+- (BOOL)hasFastMirror {return self.phase==Live&&!_waitingMirror;}
+- (LinkType)panelTransport { return self.mockWireless?LinkWireless:LinkWired; }
+- (BOOL)sessionLowLatency {return self.mockLow;}
+- (void)test {
+    assert(panelForModel(@"iPad13,8")==PanelProMotion&&panelForModel(@"iPad7,3")==PanelProMotion);
+    assert(panelForModel(@"iPad17,4")==PanelProMotion&&panelForModel(@"iPad16,5")==PanelProMotion);
+    assert(panelForModel(@"iPad6,7")==Panel60&&panelForModel(@"iPad16,8")==Panel60&&panelForModel(@"iPad13,18")==Panel60);
+    assert(panelForModel(@"iPad16,1")==Panel60&&panelForModel(@"iPad15,7")==Panel60);
+    assert(panelForModel(@"iPad18,3")==PanelUnknown&&panelForModel(@"iPad Pro")==PanelUnknown);
+    assert(panelForModel(nil)==PanelUnknown&&panelForModel(@"iPad13,8x")==PanelUnknown);
+    assert(connectedPanel(@[@{@"model":@"iPad13,8"}])==PanelProMotion);
+    assert(connectedPanel(@[@{@"model":@"iPad13,8"},@{@"model":@"iPad13,1"}])==PanelUnknown);
+    assert(connectedPanel(@[NSNull.null])==PanelUnknown&&connectedPanel(@[])==PanelUnknown);
+    self.mockPanel=PanelProMotion;
+    puts("PASS ProMotion, 60 Hz and unknown iPad models including older Pro and ambiguous devices");
+    NSRect work=NSMakeRect(-1440,50,1440,850),rect=NSMakeRect(-1180,98,524,676);
+    assert(NSEqualRects(settingsFrame(rect,work,NO),rect));
+    assert(NSContainsRect(work,settingsFrame(NSOffsetRect(rect,2080,50),work,NO)));
+    assert(NSContainsRect(work,settingsFrame(NSOffsetRect(rect,0,-134),work,NO)));
+    assert(NSMaxY(settingsFrame(rect,NSMakeRect(0,0,500,480),YES))==480);
+    _panel=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,524,568) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    _panel.releasedWhenClosed=NO;
+    _plan.cable=1;self.phase=Live;self.current=Standard;
+    [self buildTools];
+    assert(!_probe && !_motion && _displayFPS.stringValue.length==1);
+    assert([_checkButton.title isEqual:@"检测帧率"]);
+    if(displays(NO)){
+        self.mockPanel=Panel60;[self refreshTools];
+        assert([_modeLine.stringValue containsString:@"最高 60 Hz"]&&[_modeLine.toolTip containsString:@"单屏"]);
+        assert([[self makeMenu] itemWithTitle:@"关闭虚拟屏"]&&![[self makeMenu] itemWithTitle:@"关闭高刷"]);
+        assert([[self makeMenu] itemWithTitle:@"iPad 屏幕最高 60 Hz"]);
+        self.mockPanel=PanelUnknown;[self refreshTools];
+        assert([_modeLine.stringValue containsString:@"未确认"]&&[[self makeMenu] itemWithTitle:@"未确认 iPad 刷新率"]);
+        showEnglish=YES;self.mockPanel=Panel60;[self refreshTools];
+        assert([_modeLine.stringValue containsString:@"limited to 60 Hz"]&&[[self makeMenu] itemWithTitle:@"Turn off virtual display"]);
+        assert([_modeLine.cell cellSize].width<NSWidth(_modeLine.bounds));
+        self.mockPanel=PanelProMotion;[self refreshTools];
+        assert(![_modeLine.stringValue containsString:@"limited"]&&[_modeLine.toolTip containsString:@"ProMotion"]);
+        puts("PASS bilingual menu and settings capability messages update on device change");
+    }
+    showEnglish=YES;[self buildTools];
+    assert([_checkButton.title isEqual:@"Test FPS"] && [[self makeMenu] itemWithTitle:@"Turn off high refresh"]);
+    assert([[self makeMenu] itemWithTitle:@"Settings…"]);
+    assert(_tabs.segmentCount==3&&_pages.count==3);
+    assert(_mainSwitch.state==NSControlStateValueOn&&[_mainNote.stringValue containsString:@"HDR"]);
+    assert([[self soloSteps] containsString:@"USB auto-connect"]&&[[self soloSteps] containsString:@"Keep virtual display"]);
+    _displayWarning=YES;[self refreshTools];assert([_mainNote.stringValue containsString:@"System Settings"]);
+    _displayWarning=NO;
+    for(int i=2;i>=0;i--){
+        _tabs.selectedSegment=i;[self selectPage:_tabs];
+        for(int j=0;j<3;j++)assert(_pages[j].hidden==(i!=j));
+        assert(NSHeight(_panel.contentView.bounds)==(i==0?353:i==1?646:568));
+        assert(NSContainsRect(_panel.contentView.bounds,_pages[i].frame));
+    }
+    _low=YES;self.mockLow=NO;[self refreshTools];assert([_latencyNote.stringValue containsString:@"next new USB"]);
+    if(displays(NO)){
+        self.mockLow=YES;[self refreshTools];assert([_latencyNote.stringValue containsString:@"requested for this USB"]);
+        _low=NO;[self refreshTools];assert([_latencyNote.stringValue containsString:@"Still active"]);
+    }
+    for(int i=0;i<4;i++){
+        ProbeDouble *d=[ProbeDouble new];d.running=YES;
+        _probe=(NSTask *)d;
+        if(i==0)[self windowWillClose:[NSNotification notificationWithName:NSWindowWillCloseNotification object:_panel]];
+        if(i==1)[self locked:nil];
+        if(i==2)[self nap:nil];
+        if(i==3){_tabs.selectedSegment=2;[self selectPage:_tabs];}
+        assert(d.cancelled && !_probe && !_motion);
+        [self completedProbe:(NSTask *)d data:[@"1441 1336 12.006615" dataUsingEncoding:NSASCIIStringEncoding]];
+        assert(!_seconds);
+    }
+    _locked=NO;_plan.asleep=false;
+    _lastDisplay=motionDisplay();_sampleLink=LinkWired;
+    ProbeDouble *job=[ProbeDouble new];
+    _probe=(NSTask *)job;
+    [self completedProbe:(NSTask *)job data:[@"no sample" dataUsingEncoding:NSASCIIStringEncoding]];
+    assert(!_seconds && _probeIssue.length);
+    _probeIssue=nil;
+    if(_lastDisplay){
+        _metrics=(LinkResult){.seconds=10,.encoded=101,.rtt=2.5,.rttCount=2};
+        _probe=(NSTask *)job;
+        [self completedProbe:(NSTask *)job data:[@"1441 1336 12.006615" dataUsingEncoding:NSASCIIStringEncoding]];
+        assert([_displayFPS.stringValue isEqual:@"111.3"] && [_rttValue.stringValue isEqual:@"2.5"] && [_hint.stringValue containsString:@"120.0"]);
+        self.mockWireless=YES;[self refreshTools];
+        assert([_linkBadge.stringValue isEqual:@"Wi-Fi"]&&_checkButton.enabled);
+        assert([_displayFPS.stringValue isEqual:@"—"] && ![[self makeMenu] itemWithTitle:@"Request 120 FPS"]);
+        assert([[self makeMenu] itemWithTitle:@"Turn off high refresh"].enabled);
+        assert([_rttValue.stringValue isEqual:@"—"]);
+        _sampleLink=LinkWireless;[self refreshTools];
+        assert([_displayFPS.stringValue isEqual:@"101.0"]&&[_fpsCaption.stringValue containsString:@"Mac"]);
+        ProbeDouble *stream=[ProbeDouble new];stream.running=YES;_media=(NSTask *)stream;
+        self.mockWireless=NO;[self checkTransport];
+        assert(stream.cancelled&&!_media&&!_metrics.seconds&&!_seconds);
+        [self completedMedia:(NSTask *)stream result:(LinkResult){.seconds=5}];
+        assert(!_metrics.seconds);
+        puts("PASS Wi-Fi enables Mac encoding and handoff cancels mixed samples");
+    }
+    _allowSolo=YES;_plan.enabled=YES;[self refreshTools];
+    if(![NSUserDefaults.standardUserDefaults stringForKey:@"PairedSidecarID"].length){
+        assert([_soloNote.stringValue containsString:@"pair your iPad"]);
+        [NSUserDefaults.standardUserDefaults registerDefaults:@{@"PairedSidecarID":@"test"}];
+        [self refreshTools];
+    }
+    assert([_soloSwitch isKindOfClass:NSSwitch.class]&&_soloSwitch.state==NSControlStateValueOn);
+    assert([_soloNote.stringValue containsString:@"15 seconds"]&&[_soloNote.stringValue containsString:@"120 Hz"]);
+    assert(![[self soloSteps] containsString:@"Native Sidecar"]);
+    showEnglish=NO;assert(![[self soloSteps] containsString:@"原生随航"]);showEnglish=YES;
+    _tryingPrimary=YES;
+    _soloActive=YES;self.phase=Live;self.current=Standard;
+    NSPipe *ack=NSPipe.pipe;
+    self.control=ack.fileHandleForWriting;
+    _confirmPanel=[[NSPanel alloc]initWithContentRect:NSMakeRect(0,0,405,165) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    _confirmPanel.releasedWhenClosed=NO;
+    [self keepPrimary:nil];
+    assert(!_confirmPanel&&self.phase==Live&&_primaryKept);
+    assert(!_soloSwitch.enabled&&[_soloNote.stringValue containsString:@"Reconnect"]);
+    assert(![[self makeMenu] itemWithTitle:@"iPad only · 120 Hz"].enabled);
+    [self turnOffHighRefresh:nil];assert(self.phase==Live);
+    [self.control closeFile];
+    assert([[ack.fileHandleForReading readDataToEndOfFile] isEqual:[@"K" dataUsingEncoding:NSASCIIStringEncoding]]);
+    ack=NSPipe.pipe;self.control=ack.fileHandleForWriting;
+    _confirmPanel=[[NSPanel alloc]initWithContentRect:NSMakeRect(0,0,405,165) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    _confirmPanel.releasedWhenClosed=NO;
+    [self revertPrimary:nil];
+    assert(!_confirmPanel&&self.phase==Stopping&&self.queued==Off&&!self.control);
+    assert(![ack.fileHandleForReading readDataToEndOfFile].length);
+    puts("PASS primary acknowledgement, release via pipe EOF and no forced reconnect");
+    [_panel close];
+    puts("PASS bilingual panel, no automatic measurement, close/lock/sleep cancellation, stale results and missing data");
+}
+@end
+int main(void){@autoreleasepool{
+    [NSApplication.sharedApplication setActivationPolicy:NSApplicationActivationPolicyAccessory];
+    [NSApp finishLaunching];
+    TestPanel *panel=[TestPanel new];
+    [panel test];
+    return 0;
+}}

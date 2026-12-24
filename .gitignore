@@ -1,0 +1,24 @@
+.DS_Store
+*.app/
+*.dSYM/
+*.xcuserstate
+xcuserdata/
+
+*.dmg
+*.zip
+build/
+dist/
+
+# Local signing material, preferences and diagnostic output
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.log
+*.logarchive/
+*.ips
+*.xcresult/

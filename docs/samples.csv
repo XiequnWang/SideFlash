@@ -1,0 +1,10 @@
+mode,source_hz,requested_fps,segment,seconds,enqueued,displayed
+native,60,60,1,6.002,360,360
+native,60,60,2,6.02,361,361
+native,60,60,3,6.001,360,360
+standard,120,60,1,6.005,720,661
+standard,120,60,2,6.004,713,641
+standard,120,60,3,6.002,717,683
+forced,120,120,1,6.028,651,595
+forced,120,120,2,6.005,588,542
+forced,120,120,3,6.008,721,713

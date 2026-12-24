@@ -1,0 +1,99 @@
+<p align="center">
+  <img src="docs/SideFlash.png" width="112" alt="SideFlash 应用图标">
+</p>
+
+<h1 align="center">SideFlash</h1>
+
+<p align="center"><strong>给随航一块 120 Hz 虚拟屏，看看 iPad 实际显示了多少帧。</strong></p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/latest">最新版本</a> ·
+  <a href="docs/Guide.zh-Hans.md">使用指南</a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/issues">反馈问题</a>
+</p>
+
+SideFlash 是一款免费开源的 macOS 菜单栏应用。它在 Mac 上创建一块 120 Hz 虚拟屏，通过苹果随航镜像到 iPad。你可以让主屏保持原有刷新率，也可以在 Mac mini 已登录并解锁后，尝试只用一台 iPad 当显示器。
+
+iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
+
+<p align="center">
+  <img src="docs/FPS.zh.png" width="46%" alt="USB 检测显示 iPad 接收端报告的显示帧率">
+  <img src="docs/WiFi.zh.png" width="46%" alt="无线检测显示 Mac 编码帧率和视频往返时间">
+</p>
+
+*USB 检测的是 iPad 接收端报告的显示帧率，Wi-Fi 检测的是 Mac 编码帧率。截图采用不同轮次的实测样本，两项读数不能直接比较。*
+
+## 下载与安装
+
+**[下载 v1.13 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.13.zip)** · [查看构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
+
+首版以源码形式发布。使用 Apple 命令行工具即可在自己的 Mac 上构建，无需付费加入 Apple Developer Program。构建脚本会为应用附加本机临时签名。此版本尚未提供经过 Developer ID 签名和苹果公证的安装包。请保留 [macOS 安全设置](https://support.apple.com/zh-cn/102445)。
+
+1. 如果还没装命令行工具，在终端执行 `xcode-select --install`，按提示完成安装。
+2. 解压源码。在终端输入 `cd` 并加一个空格，把解压后的文件夹拖进终端，再按回车。
+3. 运行 `sh Source/make.sh`。把生成的 `SideFlash.app` 移到「应用程序」并打开，菜单栏会出现 iPad 图标。
+
+习惯使用 Git 的话，也可以直接克隆并构建这个版本。
+
+```sh
+git clone --depth 1 --branch v1.13 https://github.com/XiequnWang/SideFlash.git
+cd SideFlash
+sh Source/make.sh
+```
+
+## 第一次连接
+
+先接好主屏，确认能用[苹果随航](https://support.apple.com/zh-cn/102597)把 Mac 桌面扩展到 iPad。两台设备需登录同一 Apple 账户，并开启双重认证。
+
+- **USB**　解锁 iPad，接入数据线并信任 Mac。如果没有自动连接，点菜单栏里的「连接 iPad · USB」。
+- **Wi-Fi**　拔掉 USB，打开 Wi-Fi、蓝牙和接力，从菜单中选择 iPad。若提示镜像被占用，请先停止 iPhone 镜像或隔空播放。
+- **随航已经连上了**　直接点「开启高刷」。点「关闭高刷」可以回到原生随航，保留当前连接。
+
+<p align="center">
+  <img src="docs/iPadStatus.gif" width="328" alt="菜单栏图标从左到右依次为高刷开启、高刷关闭、切换中和异常">
+</p>
+
+## 主要功能
+
+| 功能 | 使用说明 |
+| --- | --- |
+| 高刷与 HiDPI | 以 120 Hz 创建虚拟屏，默认跟随随航缩放，也可自选兼容的显示尺寸。确认镜像生效后，图标显示双箭头。 |
+| 有线与无线切换 | 拔线时尝试转到 Wi-Fi，插线时优先用 USB。切换过程中会尽量保留同一台已配对 iPad 的虚拟屏。 |
+| USB 自动连接 | 应用启动、接入数据线、唤醒解锁后尝试连接。手动断开后暂停。 |
+| 保持主屏设置 | 切换后尝试恢复同一块主屏的分辨率、刷新率、HDR 和色彩描述文件。显示器仍可能短闪。 |
+| 帧率与往返时间 | 在「设置 → 帧率」中启动约 20 秒的滚动检测。往返时间只覆盖视频链路，不能据此推算从按键到屏幕亮起的延迟。 |
+
+### Mac mini 可以只接一台 iPad 吗？
+
+可以尝试实验性的「iPad 单屏」。先接着显示器完成一次 USB 配对，开启「USB 自动连接」和「设置 → iPad 单屏」。Mac 需已登录、解锁并保持唤醒，SideFlash 需在运行。
+
+**请备好随时能接回的显示器。** 看到桌面后需在 15 秒内确认保留虚拟主屏。若画面消失或准备退出应用，请接回实体显示器。此功能无法显示开机登录界面或解锁 FileVault。[先看单屏测试与恢复步骤](docs/Guide.zh-Hans.md#无线与单屏)。
+
+## 能稳定跑到 120 FPS 吗？
+
+**120 Hz 是虚拟屏刷新率。** 实际显示帧率取决于设备、随航会话与负载。60 Hz 的 iPad 仍受屏幕上限约束。SideFlash 会提示已知的 60 Hz 机型，无法确认时会标注未知。
+
+以下是同一台有线 iPad Pro 的接收端计数。前两行来自早期原型使用相同滚动刻度的对照测试，单屏数据来自 Mac mini 上的独立实验。
+
+| 场景 | 显示帧数 | 有效采样 | 平均显示 FPS |
+| --- | ---: | ---: | ---: |
+| 原生随航 | 1,081 | 18.023 秒 | 59.98 |
+| SideFlash 双屏高刷 | 1,985 | 18.011 秒 | 110.21 |
+| iPad 单屏，三轮合计 | 2,703 | 36.045 秒 | 74.99 |
+
+单屏三轮分别为 65.1、94.5 和 65.4 FPS。接收端计数无法确认物理面板每一帧的实际呈现时刻。[原始计数](docs/samples.csv) · [测量方法与局限](docs/Measurements.md) · [参与测试](docs/Contributing.md)
+
+## 兼容性与隐私
+
+- 最低构建目标为 macOS 14。目前实测覆盖一台运行 macOS 27.3 的 Apple 芯片 Mac mini 和一台 iPad Pro，其他系统与硬件组合仍需验证。
+- 应用使用 SidecarCore、虚拟显示器等未公开的 macOS 接口，系统更新可能影响连接或帧率检测。一次仅支持一台 iPad。
+- 偏好、配对标识和布局保存在 Mac 本地。只有手动检测时才短暂读取视频统计，有线时还会读取 iPad 的 USB 日志流。应用在内存中过滤所需计数，不保存或上传原始日志，不收集遥测。
+
+## 参与项目
+
+[使用指南与故障排查](docs/Guide.zh-Hans.md) · [测试与反馈](docs/Contributing.md) · [提交问题](https://github.com/XiequnWang/SideFlash/issues)
+
+欢迎提供不同 Mac 和 iPad 组合的测试结果。请隐去个人信息和设备标识，不要上传原始日志。
+
+感谢 [BetterDisplay 社区](https://github.com/waydabber/BetterDisplay/discussions/5609)对随航帧率的探索。相关项目还有 [sidecarctl](https://github.com/tsilenzio/sidecarctl) 和 [SidecarKeeper](https://github.com/EMOEMOJAI/SidecarKeeper)。SideFlash 是独立开源项目。
