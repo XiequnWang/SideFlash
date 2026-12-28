@@ -214,6 +214,7 @@ int main(int argc,const char **argv){@autoreleasepool{
             printf("%u %zu %zu %zu\n",d,g.width,g.height,g.scale);fflush(stdout);return 0;
         }
         if(argc==2 && !strcmp(argv[1],"connect-wifi"))return wirelessSession(NO,NO);
+        if(argc==2 && !strcmp(argv[1],"disconnect-unplugged"))return disconnectOnUnplug();
         if(argc==2 && !strcmp(argv[1],"disconnect-wifi"))return wirelessSession(YES,NO);
         if(argc==2 && !strcmp(argv[1],"resume-wifi"))return wirelessSession(NO,YES);
         if(argc==2 && !strcmp(argv[1],"resume-usb")){

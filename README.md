@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg"><strong>Download v1.16.3 DMG · Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg"><strong>Download v1.16.4 DMG · Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
@@ -18,7 +18,7 @@ SideFlash is a free, open-source menu bar app for macOS. It creates a 120 Hz vir
 
 No iPad app, subscription or third-party display driver is required.
 
-**[New in 1.16.3](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.3)** · Confirm **iPad only** once. When SideFlash recognizes the same paired iPad over USB, it keeps the desktop without another countdown.
+**[New in 1.16.4](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4)** · With a separate main display, turn off **Switch between USB and Wi-Fi** to end Sidecar when you unplug your iPad. Choose **Connect iPad · Wi-Fi** whenever you want to reconnect wirelessly.
 
 <p align="center">
   <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad receiver">
@@ -29,9 +29,9 @@ No iPad app, subscription or third-party display driver is required.
 
 ## Get SideFlash
 
-**[Download SideFlash 1.16.3 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
+**[Download SideFlash 1.16.4 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
 
-1. Double-click `SideFlash-1.16.3-arm64.dmg` and drag **SideFlash** into **Applications**.
+1. Double-click `SideFlash-1.16.4-arm64.dmg` and drag **SideFlash** into **Applications**.
 2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
 3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
 
@@ -41,7 +41,7 @@ No iPad app, subscription or third-party display driver is required.
 
 ### If macOS blocks the first launch
 
-This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.3).
+This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4).
 
 1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
 2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
@@ -54,9 +54,9 @@ Missing the button? Try opening SideFlash from Applications again, then return t
 <details>
 <summary>Optional · Verify the download or build from source</summary>
 
-Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.16.3-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.16.4-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
 
-[Download v1.16.3 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.3.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
+[Download v1.16.4 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.4.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
 
 1. If needed, run `xcode-select --install` in Terminal and finish the installation.
 2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
@@ -65,7 +65,7 @@ Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases
 If you prefer Git, you can clone and build the release directly.
 
 ```sh
-git clone --depth 1 --branch v1.16.3 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16.4 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -91,7 +91,7 @@ Keep a monitor attached. Confirm [Apple Sidecar](https://support.apple.com/en-us
 | Feature | How it works |
 | --- | --- |
 | High refresh and HiDPI | Mirror a 120 Hz desktop at the default or a supported scaled size. Double arrows appear once SideFlash verifies the mirror. |
-| Cable switching | Try Wi-Fi when unplugged and prefer USB when reattached. SideFlash tries to keep the virtual display alive for the same paired iPad. |
+| Switch between USB and Wi-Fi | When on, try Wi-Fi on unplug and prefer USB on reattachment. When off, unplugging disconnects the paired iPad. Manual Wi-Fi stays available in the menu. |
 | USB auto-connect | Connect on launch, cable attachment or wake after unlock. A manual disconnect pauses automatic attempts. |
 | Menu bar icon | Turn off **Show in menu bar** in Settings. Reopen SideFlash from Finder for settings and the **•••** menu. |
 | Advanced → Sync iPad position | Keep native Sidecar and high refresh aligned when using one monitor and one iPad. On by default. |

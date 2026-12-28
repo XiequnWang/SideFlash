@@ -11,9 +11,10 @@
 }
 - (void)connectWireless:(NSMenuItem *)sender {
     // A menu left open across a plug-in or a connection must do nothing.
-    if(_phase!=Idle||_quitting||_locked||_plan.asleep||_worker||![self wirelessReady])return;
+    if(_phase!=Idle||_quitting||_locked||_plan.asleep||_worker||_unplug||![self wirelessReady])return;
     NSString *key=canonicalID(sender.representedObject);
     if(!key){[self failure:46];[self drawState];return;}
+    _wiredPad=nil;_wiredCable=0;
     userConnect(&_plan);_plan.cable=0;
     _requestedWiFi=key;
     [self launch:ConnectWiFi];

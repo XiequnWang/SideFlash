@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg"><strong>下载 v1.16.3 DMG · Apple 芯片</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg"><strong>下载 v1.16.4 DMG · Apple 芯片</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">最新版本</a> ·
   <a href="docs/Guide.zh-Hans.md">使用指南</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">反馈问题</a>
@@ -18,7 +18,7 @@ SideFlash 是一款免费开源的 macOS 菜单栏应用。它在 Mac 上创建�
 
 iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 
-**[1.16.3 更新](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.3)** · 「iPad 单屏」首次确认后，SideFlash 再次识别到同一台已配对的 USB iPad 时会自动保留桌面，无需再点倒计时弹窗。
+**[1.16.4 更新](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4)** · 有独立主屏时，关闭「自动切换 USB 和 Wi-Fi」，拔掉 iPad 的 USB 线即可断开随航。需要无线连接时，从菜单选择「连接 iPad · Wi-Fi」。
 
 <p align="center">
   <img src="docs/FPS.zh.png" width="46%" alt="USB 检测显示 iPad 接收端报告的显示帧率">
@@ -29,9 +29,9 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 
 ## 下载与安装
 
-**[下载 SideFlash 1.16.3 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
+**[下载 SideFlash 1.16.4 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
 
-1. 双击下载的 `SideFlash-1.16.3-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
+1. 双击下载的 `SideFlash-1.16.4-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
 2. 等拷贝完成，推出磁盘映像。在 Finder 的「应用程序」中双击 **SideFlash**。
 3. 在屏幕顶部的菜单栏找到 iPad 图标，点开就可以连接。应用没有常驻程序坞图标。
 
@@ -41,7 +41,7 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 
 ### 首次打开时被 macOS 拦截
 
-这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.3)并信任该应用时，才继续以下步骤。
+这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4)并信任该应用时，才继续以下步骤。
 
 1. 关闭提示，依次点开苹果菜单 → **系统设置（System Settings）→ 隐私与安全性（Privacy & Security）**。
 2. 向下滚动到 **安全性（Security）**，找到提到 **SideFlash** 的提示，点击 **仍要打开（Open Anyway）**。
@@ -54,9 +54,9 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 <details>
 <summary>可选 · 校验下载文件或从源码构建</summary>
 
-从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.16.3-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
+从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.16.4-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
 
-[下载 v1.16.3 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.3.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
+[下载 v1.16.4 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.4.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
 
 1. 如果还没装命令行工具，在终端执行 `xcode-select --install`，按提示完成安装。
 2. 解压源码。在终端输入 `cd` 并加一个空格，把解压后的文件夹拖进终端，再按回车。
@@ -65,7 +65,7 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 习惯使用 Git 的话，也可以直接克隆并构建这个版本。
 
 ```sh
-git clone --depth 1 --branch v1.16.3 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16.4 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -89,7 +89,7 @@ sh Source/make.sh
 | 功能 | 使用说明 |
 | --- | --- |
 | 高刷与 HiDPI | 以 120 Hz 创建虚拟屏，默认跟随随航缩放，也可自选兼容的显示尺寸。确认镜像生效后，图标显示双箭头。 |
-| 有线与无线切换 | 拔线时尝试转到 Wi-Fi，插线时优先用 USB。切换过程中会尽量保留同一台已配对 iPad 的虚拟屏。 |
+| 自动切换 USB 和 Wi-Fi | 开启时，拔线尝试切到 Wi-Fi，插线优先使用 USB。关闭时，拔线断开已配对 iPad 的随航，仍可从菜单手动连接 Wi-Fi。 |
 | USB 自动连接 | 应用启动、接入数据线、唤醒解锁后尝试连接。手动断开后暂停。 |
 | 菜单栏图标 | 在设置中关闭「在菜单栏显示图标」。从访达重新打开 SideFlash 可进入设置，点右上角「⋯」可使用原来的菜单。 |
 | 高级设置 → 同步 iPad 位置 | 默认开启。使用一块主屏和一台 iPad 时，让原生随航和高刷保持相同的排列。 |

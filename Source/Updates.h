@@ -32,7 +32,7 @@
 - (BOOL)canRestartForUpdate {
     return !_quitting&&!_locked&&!_plan.asleep&&!_plan.wakeWindow&&!_plan.pending&&
         !_worker&&_phase==Idle&&!_tryingPrimary&&!_soloActive&&!_confirmPanel&&!_waitingMirror&&
-        !_repair&&!_handoverCable&&!_keptPad&&!_probe&&!_media&&!_baseline&&[self hasUpdateDesktop];
+        !_repair&&!_unplug&&!_handoverCable&&!_keptPad&&!_probe&&!_media&&!_baseline&&[self hasUpdateDesktop];
 }
 - (void)clearPendingUpdate {
     [_updateWait invalidate];_updateWait=nil;

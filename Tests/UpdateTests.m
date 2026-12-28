@@ -34,6 +34,7 @@
     self.phase=Starting;assert(![self canRestartForUpdate]);
     self.phase=Stopping;assert(![self canRestartForUpdate]);
     self.phase=Idle;assert([self canRestartForUpdate]);
+    _unplug=NSTask.new;assert(![self canRestartForUpdate]);_unplug=nil;
 #define BLOCKED(flag) flag=YES;assert(![self canRestartForUpdate]);[self tryPendingUpdate];flag=NO
     BLOCKED(_tryingPrimary);BLOCKED(_soloActive);BLOCKED(_waitingMirror);
     BLOCKED(_plan.asleep);BLOCKED(_locked);BLOCKED(_plan.pending);

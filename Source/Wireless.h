@@ -9,6 +9,45 @@ static int wirelessError(NSError *error){
     }
     return 48;
 }
+// A removal is neither a manual USB disconnect (the cable is gone) nor a
+// manual Wi-Fi disconnect (the active config may still say USB). Only close
+// the exact paired session that was observed on this attachment.
+static int disconnectRemovedTarget(NSString *key,BOOL (^canProceed)(void),ScreenID (^screen)(void)){
+    if(!key)return 35;
+    __block BOOL answered=NO,failed=NO;
+    BOOL sent=NO;
+    for(int i=0;i<45;i++){
+        if(!canProceed())return 35;
+        NSArray *devices=mgr.connectedDevices;
+        id device=devices.firstObject;
+        if(devices.count>1||(device&&![identity(device) isEqual:key]))return 35;
+        if(!device&&!screen()&&(sent||i>=5))return 0;
+        if(!sent&&device){
+            int link=transport(device);
+            if(link==1||link==2){
+                if(!canProceed())return 35;
+                sent=YES;
+                [mgr disconnectFromDevice:device completion:^(NSError *e){
+                    dispatch_async(dispatch_get_main_queue(),^{answered=YES;failed=e!=nil;});
+                }];
+            }
+        }
+        if(answered&&failed&&device)return 36;
+        spin(.1);
+    }
+    return 36;
+}
+static int disconnectOnUnplug(void){
+    NSString *key=canonicalID(NSProcessInfo.processInfo.environment[wirelessSelection]);
+    NSUserDefaults *prefs=[[NSUserDefaults alloc]initWithSuiteName:@"local.sidecar.refreshswitch"];
+    if(!key||![key isEqual:canonicalID([prefs stringForKey:targetKey])])return 35;
+    if(!loadSidecarManager())return 30;
+    ScreenID main=CGMainDisplayID();
+    return disconnectRemovedTarget(key,^BOOL{
+        return !stopped()&&noUSBPad()&&unlockedConsole()&&independentMain(main)&&!soleDisplay()&&
+            [prefs boolForKey:@"DisableCableHandoff"]&&[key isEqual:canonicalID([prefs stringForKey:targetKey])];
+    },^ScreenID{return displays(NO);});
+}
 static int wifiSessionForTarget(NSString *key, BOOL disconnect, BOOL (^canProceed)(void),
                                 ScreenID (^displayID)(void)){
     if(!key.length)return 46;

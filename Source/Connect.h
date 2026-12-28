@@ -63,8 +63,7 @@ static int wireSession(BOOL disconnect, BOOL checkOnly,uint64_t requiredCable){
     if(checkOnly)return 0;
     if(requiredCable&&!unlockedConsole())return 35;
     if(!mgr.connectedDevices.count && !displays(NO)) {
-        // Bring a new session up once with its final settings. Only the
-        // explicit Disconnect action is allowed to tear down a session.
+        // Bring a new session up once without tearing down an existing one.
         id conf=makeConfig();
         if(!conf)return 30;
         __block BOOL answered=NO, success=NO;

@@ -7,6 +7,58 @@
 @end
 @implementation PrimaryExit
 @end
+@interface UnplugProbe:PadSwitch
+@property(copy) NSString *paired;
+@property int closes,opens;
+@property BOOL safe;
+@end
+@implementation UnplugProbe
+- (NSString *)pairedPrimary {return self.paired;}
+- (BOOL)canEndWiredSession {return self.safe;}
+- (void)endWiredSession:(NSString *)key {assert([key isEqual:self.paired]);self.closes++;}
+- (BOOL)wirelessReady {return YES;}
+- (void)launch:(Mode)mode {assert(mode==ConnectWiFi);self.opens++;}
+- (void)drawState {}
+- (void)watchTransport {}
+- (void)cancelProbe {}
+- (void)run {
+    self.paired=NSUUID.UUID.UUIDString;
+    for(int i=0;i<15;i++){
+        self.phase=i==1?Idle:Live;self.current=i==1?Off:Standard;
+        _plan=(ConnectionPolicy){.cable=42,.enabled=i!=1,.asleep=i==5,.wakeWindow=i==6};
+        _locked=i==7;_soloActive=i==8;_tryingPrimary=i==9;_followCable=i==2;self.safe=i!=10;
+        self.closes=0;
+        NSString *key=i==3?NSUUID.UUID.UUIDString:self.paired;
+        [self recordWiredPad:key transport:i==4?LinkWireless:LinkWired cable:i==11?43:42];
+        if(i==12)self.paired=NSUUID.UUID.UUIDString;
+        if(i==13)[self recordWiredPad:key transport:LinkWireless cable:42];
+        [self handleUnplug:i==14?43:0];
+        [self handleUnplug:0];
+        assert(self.closes==(i<2));
+    }
+    self.phase=Idle;self.current=Off;_plan.cable=0;
+    NSMenuItem *wifi=NSMenuItem.new;wifi.representedObject=self.paired;
+    [self connectWireless:wifi];
+    [self handleUnplug:0];
+    assert(self.opens==1&&!self.closes&&!_followCable);
+    puts("PASS unplug opt-out, native and high refresh, quick replug, USB auto-connect independent, mismatch, sleep, solo and manual Wi-Fi");
+    if(noUSBPad()){
+        // Exercise the actual IOKit refresh path against an empty USB bus.
+        // Never launch a driver or change a real Sidecar session.
+        self.phase=Live;self.current=Standard;
+        _plan=(ConnectionPolicy){.enabled=true,.cable=42};
+        [self recordWiredPad:self.paired transport:LinkWired cable:42];
+        [self usbUpdated];[self usbUpdated];
+        assert(self.closes==1&&!_plan.cable&&!_plan.pending&&!_route.to);
+        self.phase=Idle;self.current=Off;
+        _unplug=NSTask.new;
+        [self connectWireless:wifi];assert(self.opens==1);
+        [self cancelUnplug];[self connectWireless:wifi];[self usbUpdated];
+        assert(self.opens==2&&self.closes==1&&!_plan.paused&&!_followCable);
+        puts("PASS repeated IOKit refresh consumes one unplug, blocks stale Wi-Fi clicks until completion and permits manual reconnect");
+    }
+}
+@end
 @interface Stub : PadSwitch
 @property int calls;
 @property Mode requestedMode;
@@ -38,6 +90,7 @@
 }
 @end
 int main(int argc, const char **argv){@autoreleasepool{
+    [[UnplugProbe new] run];
     [[Stub new] testReturn];
     if(displays(NO)&&!soleDisplay()){
         Stub *released=[Stub new],*stopped=[Stub new],*cancelled=[Stub new];

@@ -84,9 +84,11 @@
     [self cancelProbe];_seconds=0;_metrics=(LinkResult){0};_sampleLink=LinkUnknown;_probeIssue=nil;
     [self watchTransport];
     [self noteCable:now];
-    changeCable(&_plan,now);
-    if(_phase==Live&&_route.to)_plan.pending=false;
     _issue=nil;
+    [self handleUnplug:now];
+    changeCable(&_plan,now);
+    if(now)[self observeWiredPad];
+    if(_phase==Live&&_route.to)_plan.pending=false;
     [self drawState];[self scheduleAuto:1.6];
 }
 - (void)deviceNotice {
@@ -94,6 +96,7 @@
     [self performSelector:@selector(usbUpdated) withObject:nil afterDelay:.55];
 }
 - (void)nap:(NSNotification *)note {
+    [self cancelUnplug];_wiredPad=nil;_wiredCable=0;
     _handoverCable=0;
     [self forgetPrimary];
     [self cancelProbe];
@@ -105,13 +108,19 @@
 - (void)awake:(NSNotification *)note {
     if(_quitting)return;
     wakeNow(&_plan,soleUSBPad());
+    if(_plan.cable)[self watchTransport];
     _issue=nil;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(wakeSettled) object:nil];
     [self performSelector:@selector(wakeSettled) withObject:nil afterDelay:10];
     [self drawState];[self scheduleAuto:3.5];
 }
 - (void)wakeSettled { _plan.wakeWindow=false; }
-- (void)locked:(NSNotification*)n { _locked=YES;_handoverCable=0;[self forgetPrimary];[self finishProtection];[self cancelProbe];if(_waitingMirror)[self stopThen:Off];else [self forgetChange];[self drawState]; }
+- (void)locked:(NSNotification*)n {
+    _locked=YES;[self cancelUnplug];_wiredPad=nil;_wiredCable=0;
+    _handoverCable=0;[self forgetPrimary];[self finishProtection];[self cancelProbe];
+    if(_waitingMirror)[self stopThen:Off];else [self forgetChange];
+    [self drawState];
+}
 - (void)unlocked:(NSNotification*)n {
     _locked=NO;[self watchTransport];[self usbUpdated];[self drawState];[self scheduleAuto:1.5];
 }
@@ -144,6 +153,7 @@
 }
 - (void)screensChanged:(NSNotification *)n {
     [self recheckDisplayNotice];
+    if(_plan.cable&&_phase==Idle&&displays(NO))[self watchTransport];
     if(_lastDisplay && _lastDisplay!=motionDisplay()){
         _seconds=0;_metrics=(LinkResult){0};_sampleLink=LinkUnknown;_probeIssue=nil;[self cancelProbe];
     }
@@ -174,6 +184,7 @@
     _soloActive=soleDisplay();
     _followCable=![NSUserDefaults.standardUserDefaults boolForKey:@"DisableCableHandoff"];
     _plan.cable=soleUSBPad();
+    if(_plan.cable){[self observeWiredPad];[self watchTransport];}
     setAutomatic(&_plan,![NSUserDefaults.standardUserDefaults boolForKey:@"DisableUSBAutoJoin"]);
     // An in-app restart must not undo a manual USB disconnect.
     NSArray *resume=[NSUserDefaults.standardUserDefaults arrayForKey:@"PauseDuringUpdate"];
@@ -187,7 +198,7 @@
     [self scheduleAuto:.45];
 }
 - (void)autoChoice:(id)sender {
-    _plan.cable=soleUSBPad();
+    [self usbUpdated];
     setAutomatic(&_plan,!_plan.enabled);
     [NSUserDefaults.standardUserDefaults setBool:!_plan.enabled forKey:@"DisableUSBAutoJoin"];
     if(_phase==Live)_plan.pending=false;

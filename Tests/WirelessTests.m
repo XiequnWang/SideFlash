@@ -51,5 +51,23 @@ int main(void){@autoreleasepool{
     assert(!wifiSessionForTarget(key,YES,yes,screen)&&fake.closes==1);
     assert(!wifiSessionForTarget(key,YES,yes,screen)&&fake.closes==1);
     puts("PASS wireless paired selection, busy conflict, cancellation, reuse, USB protection and manual disconnect");
+    fake.connectedDevices=fake.devices;
+    assert(disconnectRemovedTarget(key,yes,screen)==35);
+    fake.connectedDevices=@[fake.devices.firstObject];
+    assert(disconnectRemovedTarget(key,yes,screen)==35);
+    fake.connectedDevices=@[fake.devices.lastObject];
+    __block int checked=0;
+    assert(disconnectRemovedTarget(key,^BOOL{return ++checked==1;},screen)==35);
+    assert(fake.closes==1);
+    for(int link=1;link<=2;link++){
+        fake.link=link;
+        assert(!disconnectRemovedTarget(key,yes,screen));
+        assert(fake.closes==1+link&&!fake.connectedDevices.count);
+        fake.link=1;
+        assert(!wifiSessionForTarget(key,NO,yes,screen));
+        assert(fake.connectedDevices.count==1);
+    }
+    assert(fake.calls==4&&fake.closes==3);
+    puts("PASS unplug closes the same wired or migrated session once, respects cancellation and allows subsequent manual Wi-Fi");
     return 0;
 }}

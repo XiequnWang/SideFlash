@@ -1,3 +1,4 @@
+#include "Unplug.h"
 // Methods of PadSwitch. Never substitute a nearby iPad or the last Wi-Fi
 // choice for the verified USB pairing when a cable is removed.
 - (void)forgetChange {
@@ -6,6 +7,7 @@
     _route=(RouteChange){0};_lostAt=0;_waitingMirror=NO;
 }
 - (void)rememberTransport {
+    [self observeWiredPad];
     if(_phase!=Live||_soloActive||_waitingMirror||_quitting||!displays(NO))return;
     NSString *key=activePadIdentifier();
     LinkType actual=[self panelTransport];
@@ -33,6 +35,8 @@
 - (void)routePreference:(id)sender {
     _followCable=!_followCable;
     [NSUserDefaults.standardUserDefaults setBool:!_followCable forKey:@"DisableCableHandoff"];
+    if(_followCable)[self cancelUnplug];
+    else [self observeWiredPad];
     if(!_followCable&&_waitingMirror)[self stopThen:Off];
     else if(!_followCable)_route=(RouteChange){0};
     [self drawState];

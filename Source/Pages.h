@@ -62,7 +62,7 @@
     labelIn(v,NSMakeRect(21,377,306,28),@"SideFlash",20,NSFontWeightSemibold,NSColor.whiteColor);
     labelIn(v,NSMakeRect(21,352,300,21),L(@"iPad 高刷副屏 · 单屏模式",@"High refresh · iPad only"),13,NSFontWeightRegular,NSColor.whiteColor);
     tip(v,285,@"ipad.landscape",L(@"连接 iPad",@"Connect iPad"),
-        L(@"解锁 iPad，从菜单栏选择 USB 或 Wi-Fi 连接。开启自动切换后，拔线尝试转到无线，插线优先使用 USB。",@"Unlock iPad and choose Connect iPad in the menu bar. Enable automatic switching to follow the USB cable."));
+        L(@"解锁 iPad，从菜单栏选择 USB 或 Wi-Fi。关闭自动切换后，拔线会断开随航，仍可手动连接 Wi-Fi。",@"Unlock iPad and connect from the menu bar. With switching off, unplugging ends Sidecar. You can still choose Wi-Fi manually."));
     tip(v,202,@"chevron.forward.2",L(@"双箭头表示虚拟屏已开启",@"What the double arrows mean"),
         L(@"三点表示正在切换。120 Hz 是虚拟屏刷新率，iPad 需支持 ProMotion 才能显示超过 60 FPS。USB 测 iPad 显示帧率，Wi-Fi 测 Mac 编码帧率。",@"Dots mean switching. Double arrows mark a 120 Hz virtual display. Exceeding 60 FPS requires ProMotion. USB tests iPad display FPS. Wi-Fi tests Mac encoding."));
     tip(v,119,@"macmini",L(@"只用 iPad 当屏幕",@"Use iPad as your only display"),

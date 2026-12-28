@@ -87,6 +87,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     double _lostAt;
     NSTask *_repair;
     NSFileHandle *_repairControl;
+    NSString *_wiredPad;
+    uint64_t _wiredCable;
+    NSTask *_unplug;
+    NSFileHandle *_unplugControl;
     USBPadWatcher *_watcher;
     NSTimer *_fallback;
 }
@@ -97,11 +101,13 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (PanelSupport)panelSupport;
 - (BOOL)hasFastMirror;
 - (void)rememberTransport;
+- (void)cancelUnplug;
 - (void)showTools:(id)sender;
 - (NSMenu *)makeMenu;
 - (void)refreshTools;
 - (void)confirmPrimary;
 - (NSUserDefaults *)soloPreferences;
+- (NSString *)pairedPrimary;
 - (BOOL)remembersPrimary;
 - (void)prepareSoloFallback;
 - (void)cancelProbe;
@@ -191,6 +197,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         NSProcessInfo.processInfo.systemUptime-_route.edge<9));
 }
 - (NSString *)text {
+    if(_unplug)return L(@"正在断开随航",@"Disconnecting Sidecar");
     if([self switchingTransport]){
         if(!_route.to)return L(@"正在确认随航连接",@"Checking Sidecar");
         return _route.to==LinkWired?L(@"正在切换到 USB",@"Switching to USB"):L(@"正在切换到 Wi-Fi",@"Switching to Wi-Fi");
@@ -213,6 +220,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     return L(@"高刷已关闭",@"High refresh is off");
 }
 - (StatusGlyph)glyph {
+    if(_unplug)return GlyphBusy;
     if(_phase==Live)return ![self switchingTransport]&&[self hasFastMirror]?GlyphStandard:GlyphBusy;
     if(_phase!=Idle)return GlyphBusy;
     if(_issue)return GlyphError;
@@ -277,7 +285,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 }
 - (void)turnOnHighRefresh:(id)sender {
     // Do not let a stale menu toggle a session that just auto-connected.
-    if(_phase!=Idle||soleDisplay())return;
+    if(_phase!=Idle||_unplug||soleDisplay())return;
     if([sender isKindOfClass:NSMenuItem.class]&&!displays(NO)&&!soleUSBPad())return;
     [self start:Standard];
 }
@@ -288,7 +296,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (NSMenu *)makeMenu {
     NSMenu *menu=[[NSMenu alloc] initWithTitle:@"SideFlash"];
     menu.autoenablesItems=NO;
-    BOOL live=(_phase==Live), ready=live||_phase==Idle;
+    BOOL live=(_phase==Live), ready=!_unplug&&(live||_phase==Idle);
     BOOL attached=displays(NO)!=0,solo=soleDisplay();
     BOOL wireless=attached&&([self panelTransport]==LinkWireless||!_plan.cable);
     BOOL offerWiFi=!attached&&!_plan.cable&&!live&&ready;
@@ -297,7 +305,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     BOOL limited=attached&&panel==Panel60;
     if(!ready || _issue){
         NSString *label=_issue?L(@"连接异常",@"Connection issue"):(_phase==Stopping||_current==Disconnect?L(@"正在关闭…",@"Stopping…"):L(@"正在连接…",@"Connecting…"));
-        if(_issue&&_issueCode>=45&&_issueCode<=49)label=_issue;
+        if(_unplug)label=L(@"正在断开…",@"Disconnecting…");
+        else if(_issue&&_issueCode>=45&&_issueCode<=49)label=_issue;
         else if(_phase==Starting&&_current==ConnectWiFi)label=L(@"正在连接 Wi-Fi…",@"Connecting via Wi-Fi…");
         else if(_phase==Starting&&_current==DisconnectWiFi)label=L(@"正在断开…",@"Disconnecting…");
         NSMenuItem *status=[menu addItemWithTitle:label action:NULL keyEquivalent:@""];
@@ -353,7 +362,9 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSMenuItem *follow=[menu addItemWithTitle:L(@"自动切换 USB 和 Wi-Fi",@"Switch between USB and Wi-Fi") action:@selector(routePreference:) keyEquivalent:@""];
     follow.state=_followCable?NSControlStateValueOn:NSControlStateValueOff;
     follow.target=self;follow.enabled=ready&&!solo;
-    follow.toolTip=L(@"双屏高刷期间，拔线后尝试用 Wi-Fi 连接同一台 iPad，插线后优先使用 USB。",@"During high refresh, follow the same paired iPad to Wi-Fi when unplugged and prefer USB when reconnected.");
+    follow.toolTip=_followCable?
+        L(@"双屏高刷时，拔线尝试切到 Wi-Fi，插线优先使用 USB。",@"During high refresh, try Wi-Fi when unplugged and prefer USB when reconnected."):
+        L(@"拔线断开已配对 iPad 的随航。仍可手动连接 Wi-Fi。",@"Unplug to disconnect the paired iPad. You can still connect manually over Wi-Fi.");
     if(attached&&!_waitingMirror){
         NSMenuItem *disconnect=[menu addItemWithTitle:_plan.enabled?L(@"断开并暂停",@"Disconnect & pause"):L(@"断开随航",@"Disconnect Sidecar") action:@selector(disconnect:) keyEquivalent:@""];
         disconnect.target=self;disconnect.enabled=ready&&!solo&&(wireless?!_plan.cable&&[self panelTransport]==LinkWireless:_plan.cable!=0);
@@ -590,7 +601,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     }
     [self clearPendingUpdate];
     [self stopGlyphMotion];
-    _quitting=YES;[self forgetChange];[_linkTimer invalidate];[_fallback invalidate];[self cancelProbe];
+    _quitting=YES;[self cancelUnplug];[self forgetChange];[_linkTimer invalidate];[_fallback invalidate];[self cancelProbe];
     if(_hotkey)UnregisterEventHotKey(_hotkey);
     if(_keyHandler)RemoveEventHandler(_keyHandler);
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
