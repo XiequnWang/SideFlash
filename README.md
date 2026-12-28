@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.2/SideFlash-1.16.2-arm64.dmg"><strong>Download v1.16.2 DMG · Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg"><strong>Download v1.16.3 DMG · Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
@@ -18,7 +18,7 @@ SideFlash is a free, open-source menu bar app for macOS. It creates a 120 Hz vir
 
 No iPad app, subscription or third-party display driver is required.
 
-**[New in 1.16.2](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.2)** · Find iPad position sync and main display protection under **Settings → Advanced**. Both default to on. SideFlash keeps your previous choices.
+**[New in 1.16.3](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.3)** · Confirm **iPad only** once. When SideFlash recognizes the same paired iPad over USB, it keeps the desktop without another countdown.
 
 <p align="center">
   <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad receiver">
@@ -29,9 +29,9 @@ No iPad app, subscription or third-party display driver is required.
 
 ## Get SideFlash
 
-**[Download SideFlash 1.16.2 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.2/SideFlash-1.16.2-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
+**[Download SideFlash 1.16.3 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
 
-1. Double-click `SideFlash-1.16.2-arm64.dmg` and drag **SideFlash** into **Applications**.
+1. Double-click `SideFlash-1.16.3-arm64.dmg` and drag **SideFlash** into **Applications**.
 2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
 3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
 
@@ -41,7 +41,7 @@ No iPad app, subscription or third-party display driver is required.
 
 ### If macOS blocks the first launch
 
-This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.2).
+This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.3).
 
 1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
 2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
@@ -54,9 +54,9 @@ Missing the button? Try opening SideFlash from Applications again, then return t
 <details>
 <summary>Optional · Verify the download or build from source</summary>
 
-Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.2/SideFlash-1.16.2-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.16.2-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.3/SideFlash-1.16.3-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.16.3-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
 
-[Download v1.16.2 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.2.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
+[Download v1.16.3 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.3.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
 
 1. If needed, run `xcode-select --install` in Terminal and finish the installation.
 2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
@@ -65,7 +65,7 @@ Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases
 If you prefer Git, you can clone and build the release directly.
 
 ```sh
-git clone --depth 1 --branch v1.16.2 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16.3 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -111,11 +111,11 @@ macOS can remember separate positions for native Sidecar and the high refresh de
 
 ### Can I use just an iPad with a Mac mini?
 
-Yes, experimentally. Pair once with a monitor attached, enable **USB auto-connect** and turn on **Settings → iPad only**. The Mac must already be awake, signed in and unlocked with SideFlash running.
+Yes. Pair once with a monitor attached, enable **USB auto-connect** and turn on **Settings → iPad only**. The Mac must already be awake, signed in and unlocked with SideFlash running.
 
 With high refresh running over USB, **leave the iPad plugged in and unplug just the monitor**. SideFlash tries to keep the existing 120 Hz mirror. You can also connect the paired iPad over USB after removing the monitor.
 
-**Keep a monitor within reach.** Confirm the virtual primary within 15 seconds. Reconnect the monitor if the desktop disappears or before quitting the app. This mode cannot show startup login or unlock FileVault. [Read the setup and recovery steps first](docs/Guide.md#first-ipad-only-test).
+**Keep a monitor within reach.** When prompted, choose **Keep virtual display** within 15 seconds if the desktop works. SideFlash remembers the paired USB iPad on this Mac. Turn off **iPad only** to clear that choice. Reconnect a monitor if the desktop disappears or before quitting. Startup login and FileVault unlock are unavailable. [Setup and recovery](docs/Guide.md#setting-up-ipad-only).
 
 ## Does it run at 120 FPS?
 

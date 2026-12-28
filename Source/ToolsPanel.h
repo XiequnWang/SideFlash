@@ -227,9 +227,11 @@
     _soloNote.stringValue=_tryingPrimary&&_primaryKept?
         L(@"已保留 120 Hz 虚拟主屏。可在「帧率」检测实际显示帧率。退出应用前请接回显示器。",@"120 Hz virtual display active. Use Test FPS to check iPad performance. Reconnect a monitor before quitting."):
         !_plan.enabled?L(@"请先在菜单栏打开「USB 自动连接」。单屏需要 Mac 已登录并解锁，且 iPad 已通过有线配对。",@"Turn on USB auto-connect in the menu bar first. Pair over USB and keep the Mac signed in and unlocked."):
-        _allowSolo&&![NSUserDefaults.standardUserDefaults stringForKey:@"PairedSidecarID"].length?
+        _allowSolo&&![[self soloPreferences] stringForKey:@"PairedSidecarID"].length?
         L(@"请先保留主屏，通过菜单栏用 USB 连接一次 iPad。",@"Keep the monitor connected and pair your iPad over USB first."):
-        L(@"USB 高刷时可直接拔主屏，也可先拔主屏再接 iPad。请在 15 秒内确认保留 120 Hz 虚拟主屏。",@"Unplug the monitor during USB high refresh, or connect iPad by USB afterwards. Confirm the 120 Hz display within 15 seconds.");
+        [self remembersPrimary]?
+        L(@"已记住这台 iPad。下次通过 USB 进入单屏时会自动保留桌面。关闭单屏可清除记录。",@"This iPad is remembered for USB use. Turn off iPad only to require confirmation again."):
+        L(@"首次使用时，请在 15 秒内确认保留 120 Hz 虚拟主屏。以后通过 USB 接入同一台 iPad 时自动保留。",@"Confirm the 120 Hz desktop within 15 seconds the first time. SideFlash remembers this iPad for future USB sessions.");
     _soloSwitch.toolTip=L(@"仅在 Mac 已登录并解锁时可用。首次使用请准备能接回的显示器。",@"Requires a signed-in, unlocked Mac. Keep a monitor ready for the first connection.");
     _keySwitch.state=_hotkey?NSControlStateValueOn:NSControlStateValueOff;
     SMAppServiceStatus st=SMAppService.mainAppService.status;

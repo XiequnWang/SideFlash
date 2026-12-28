@@ -13,6 +13,7 @@
 #import <Sparkle/Sparkle.h>
 #include "DisplayNotice.h"
 
+static NSString *const confirmedSoloKey=@"ConfirmedSoloSidecarID";
 typedef NS_ENUM(NSInteger, Mode) { Off=0, Standard, Connect, Disconnect, ConnectWiFi, DisconnectWiFi };
 typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 @interface PadSwitch : NSObject<NSApplicationDelegate,NSWindowDelegate,SPUUpdaterDelegate,SPUStandardUserDriverDelegate> {
@@ -51,6 +52,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     uint64_t _keptCable;
     NSPanel *_confirmPanel;
     NSTimer *_confirmTimer;
+    double _confirmDeadline;
+    NSString *_confirmPair;
     uint64_t _autoCable,_handoverCable;
     ScreenID _liveSource;
     int _issueCode;
@@ -98,6 +101,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (NSMenu *)makeMenu;
 - (void)refreshTools;
 - (void)confirmPrimary;
+- (NSUserDefaults *)soloPreferences;
+- (BOOL)remembersPrimary;
 - (void)prepareSoloFallback;
 - (void)cancelProbe;
 - (void)failure:(int)code;

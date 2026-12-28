@@ -18,6 +18,14 @@
 - (PanelSupport)panelSupport {return self.mockPanel;}
 - (BOOL)hasFastMirror {return self.phase==Live&&!_waitingMirror;}
 - (LinkType)panelTransport { return self.mockWireless?LinkWireless:LinkWired; }
+- (void)checkSoloTitle:(NSString *)name {
+    assert([_soloSwitch.accessibilityLabel isEqual:name]);
+    NSTextField *title=nil;
+    for(NSView *view in _soloSwitch.superview.subviews){
+        if([view isKindOfClass:NSTextField.class]&&[[(NSTextField *)view stringValue] isEqual:name])title=(NSTextField *)view;
+    }
+    assert(title&&NSWidth(title.frame)>=[title.cell cellSize].width);
+}
 - (void)test {
     assert(panelForModel(@"iPad13,8")==PanelProMotion&&panelForModel(@"iPad7,3")==PanelProMotion);
     assert(panelForModel(@"iPad17,4")==PanelProMotion&&panelForModel(@"iPad16,5")==PanelProMotion);
@@ -41,6 +49,7 @@
     [self buildTools];
     assert(!_probe && !_motion && _displayFPS.stringValue.length==1);
     assert([_checkButton.title isEqual:@"检测帧率"]);
+    [self checkSoloTitle:@"iPad 单屏"];
     if(displays(NO)){
         self.mockPanel=Panel60;[self refreshTools];
         assert([_modeLine.stringValue containsString:@"最高 60 Hz"]&&[_modeLine.toolTip containsString:@"单屏"]);
@@ -56,6 +65,7 @@
         puts("PASS bilingual menu and settings capability messages update on device change");
     }
     showEnglish=YES;[self buildTools];
+    [self checkSoloTitle:@"iPad only"];
     assert([_checkButton.title isEqual:@"Test FPS"] && [[self makeMenu] itemWithTitle:@"Turn off high refresh"]);
     assert([[self makeMenu] itemWithTitle:@"Settings…"]);
     assert(_tabs.segmentCount==4&&_pages.count==4);
@@ -167,6 +177,7 @@
     self.control=ack.fileHandleForWriting;
     _confirmPanel=[[NSPanel alloc]initWithContentRect:NSMakeRect(0,0,405,165) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
     _confirmPanel.releasedWhenClosed=NO;
+    _confirmDeadline=NSProcessInfo.processInfo.systemUptime+15;
     [self keepPrimary:nil];
     assert(!_confirmPanel&&self.phase==Live&&_primaryKept);
     assert(!_positionSwitch.enabled&&!_soloSwitch.enabled&&[_soloNote.stringValue containsString:@"Reconnect"]);

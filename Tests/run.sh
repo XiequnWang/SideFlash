@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-suite="CoreTests DisplayTests RouteTests RecoveryTests ScenarioTests ConfigTests WirelessTests MetricsTests MenuTests PanelTests QuitTests UpdateTests"
+suite="CoreTests DisplayTests RouteTests RecoveryTests ScenarioTests ConfigTests WirelessTests MetricsTests MenuTests PanelTests SoloTests QuitTests UpdateTests"
 case "${1-}" in
     ""|--usb) ;;
     --windows) suite=WindowTests ;;

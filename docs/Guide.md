@@ -55,19 +55,25 @@ On one wired iPad Pro, the default stream delivered 110.49 displayed FPS. Explic
 
 - The first menu action connects the remembered iPad over Wi-Fi and enables high refresh. It initially uses the USB pairing. Hover for the name. **Other iPads** appears when alternatives are available. Choose a device explicitly if the preferred one is unavailable. Rename duplicate devices before selecting. Successful wireless choices are remembered separately. Automatic connection requires USB.
 - If Sidecar is busy, stop [iPhone Mirroring](https://support.apple.com/en-us/120421) or AirPlay and retry. Plugging in during Wi-Fi Sidecar lets macOS choose the route. The app discards mixed samples and keeps the mirror. Wait for USB in the panel before measuring the iPad receiver.
-- **iPad only** is an opt-in experiment. First connect once over USB with a monitor attached. Enable USB auto-connect, keep the app running and sign in to an unlocked Mac. When no monitor is attached, plug in that same paired iPad. This cannot provide FileVault unlock or the startup login screen.
+- **iPad only** requires an unlocked Mac with SideFlash running. First connect once over USB with a monitor attached. Enable USB auto-connect. When no monitor is attached, plug in that same paired iPad. This cannot provide FileVault unlock or the startup login screen.
 - Turn on **iPad only** to mirror a 120 Hz virtual primary. The switch defaults to off. Existing virtual-primary users keep their preference. Users of the retired native-only option can opt in by enabling the switch.
-- Keep a spare monitor available. Confirm within 15 seconds or the virtual primary will close. The helper has an independent 20-second deadline. Unplugging, attaching a monitor or quitting also triggers release. Reconnect a monitor before quitting.
+- Keep a monitor available. Reconnect it if the desktop disappears or before quitting SideFlash. Disconnecting USB, reconnecting the monitor or quitting releases the virtual primary.
 
-### First iPad-only test
+<a id="first-ipad-only-test"></a>
+
+### Setting up iPad only
 
 Click the question mark beside **iPad only** to review the steps. Leave the Mac awake and unlocked with its own mouse and keyboard. Keep a physical monitor within reach.
 
 1. With a monitor attached, enable **USB auto-connect** and **Settings → iPad only**. Check the iPad is paired and unlocked.
 2. If high refresh is active over USB, leave the iPad connected and unplug only the monitor video cable. SideFlash tries to keep the same mirror. If both displays disappear, it can attempt one recovery for the paired iPad.
 3. Alternatively, start without a monitor. Remove any dummy plugs, wait about five seconds, then plug in the paired iPad by USB. If nothing appears after about 40 seconds, reconnect the monitor.
-4. When the desktop appears and responds to input, choose **Keep virtual display** within 15 seconds. Leave the iPad connected over USB.
+4. When prompted, make sure the desktop responds and choose **Keep virtual display** within 15 seconds. The countdown begins when the Mac opens the prompt. Leave the iPad connected over USB.
 5. After confirmation, choose **Test FPS** to measure frames reported as displayed by iPad over USB. Scaling, reconnecting, disconnecting and turning off high refresh separately are unavailable while iPad is the only screen.
+
+**Why confirm?** A connection can succeed without a visible desktop. Cancelling or timing out closes the virtual primary and may leave the Mac without a visible desktop until you reconnect the monitor. A separate 20-second watchdog covers an unresponsive app.
+
+**Confirm once per paired iPad.** Earlier versions did not save confirmations. Starting with 1.16.3, SideFlash stores the confirmed Sidecar identifier locally on this Mac. When the same wired pairing is verified again, SideFlash keeps the desktop automatically. This applies both when unplugging the monitor and when starting without one. A missing or mismatched identity cannot authorize automatic retention. Turn off **Settings → iPad only** to forget the confirmation without removing USB pairing.
 
 When a monitor returns after confirmation, SideFlash tries once to restore the secondary mirror if the same paired USB session is still active and auto-connect is enabled and unpaused. This does not reconnect Sidecar.
 

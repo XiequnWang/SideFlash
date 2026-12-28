@@ -67,7 +67,7 @@ for case in ('good','bad-feed','bad-dmg','same-version'):
         plist=app/'Contents/Info.plist'
         info=plistlib.loads(plist.read_bytes())
         info.update(CFBundleIdentifier=uuidtag,CFBundleVersion=build,SideFlashTestUpdated=build==target,
-                    CFBundleShortVersionString=release['CFBundleShortVersionString'] if build==target else '1.16.1',
+                    CFBundleShortVersionString=release['CFBundleShortVersionString'] if build==target else '1.16.2',
                     SUFeedURL=url+'appcast.xml',SUPublicEDKey=pub,SUAutomaticallyUpdate=True,
                     NSAppTransportSecurity={'NSAllowsLocalNetworking': True})
         plist.write_bytes(plistlib.dumps(info))

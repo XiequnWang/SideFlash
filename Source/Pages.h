@@ -60,7 +60,7 @@
     NSImageView *art=[NSImageView imageViewWithImage:guideArt()];
     art.frame=NSMakeRect(0,330,480,92);[v addSubview:art];
     labelIn(v,NSMakeRect(21,377,306,28),@"SideFlash",20,NSFontWeightSemibold,NSColor.whiteColor);
-    labelIn(v,NSMakeRect(21,352,300,21),L(@"iPad 高刷副屏 · 单屏模式（实验性）",@"High refresh · iPad only (experimental)"),13,NSFontWeightRegular,NSColor.whiteColor);
+    labelIn(v,NSMakeRect(21,352,300,21),L(@"iPad 高刷副屏 · 单屏模式",@"High refresh · iPad only"),13,NSFontWeightRegular,NSColor.whiteColor);
     tip(v,285,@"ipad.landscape",L(@"连接 iPad",@"Connect iPad"),
         L(@"解锁 iPad，从菜单栏选择 USB 或 Wi-Fi 连接。开启自动切换后，拔线尝试转到无线，插线优先使用 USB。",@"Unlock iPad and choose Connect iPad in the menu bar. Enable automatic switching to follow the USB cable."));
     tip(v,202,@"chevron.forward.2",L(@"双箭头表示虚拟屏已开启",@"What the double arrows mean"),
@@ -134,13 +134,15 @@
     [_scales setAccessibilityLabel:scale];_scales.target=self;_scales.action=@selector(scaleChange:);
     _scales.toolTip=L(@"更改缩放时会短暂重建虚拟屏，随航保持连接。",@"Changing size briefly rebuilds the virtual display.");
     [modes addSubview:_scales];_choices=nil;divider(modes,83);
-    NSString *solo=L(@"iPad 单屏 · 实验性",@"iPad only · Experimental");
-    labelIn(modes,NSMakeRect(21,51,208,20),solo,13,NSFontWeightSemibold,text);
+    NSString *solo=L(@"iPad 单屏",@"iPad only");
+    NSTextField *soloTitle=labelIn(modes,NSMakeRect(21,51,208,20),solo,13,NSFontWeightSemibold,text);
+    CGFloat titleWidth=ceil([solo sizeWithAttributes:@{NSFontAttributeName:soloTitle.font}].width);
+    [soloTitle setFrameSize:NSMakeSize(titleWidth+10,20)];
     NSButton *help=[NSButton buttonWithTitle:@"" target:self action:@selector(soloHelp:)];
     help.bezelStyle=NSBezelStyleHelpButton;
-    help.toolTip=L(@"如何测试单屏模式",@"How to test iPad only");
+    help.toolTip=L(@"如何使用 iPad 单屏",@"How to use iPad only");
     [help setAccessibilityLabel:help.toolTip];[help sizeToFit];
-    [help setFrameOrigin:NSMakePoint(28+ceil([solo sizeWithAttributes:@{NSFontAttributeName:[NSFont systemFontOfSize:13 weight:NSFontWeightSemibold]}].width),61-NSHeight(help.frame)/2)];
+    [help setFrameOrigin:NSMakePoint(NSMaxX(soloTitle.frame),61-NSHeight(help.frame)/2)];
     [modes addSubview:help];
     _soloSwitch=switchIn(modes,50,solo,self,@selector(soloChange:));
     _soloNote=paragraph(modes,NSMakeRect(21,5,435,42),@"");
@@ -188,16 +190,16 @@
 }
 - (NSString *)soloSteps {
     NSString *intro=!_plan.enabled?L(@"先在菜单栏开启「USB 自动连接」。",@"Turn on USB auto-connect in the menu bar first."):
-        ![NSUserDefaults.standardUserDefaults stringForKey:@"PairedSidecarID"].length?
+        ![[self soloPreferences] stringForKey:@"PairedSidecarID"].length?
         L(@"先在接有显示器时用 USB 连接一次 iPad。",@"Connect your iPad over USB once with the monitor attached."):
         L(@"Mac 须已登录、解锁并保持唤醒。备好能接回的显示器。",@"Keep the Mac signed in, awake and unlocked. Have a monitor ready.");
-    NSString *steps=L(@"1. 开启「iPad 单屏」，键鼠保持连接到 Mac。\\n\\n2. 如果已经通过 USB 开启高刷，保持 iPad 连线，只拔主屏视频线。也可以先拔主屏，再用 USB 接入已配对的 iPad。\\n\\n3. 在 15 秒内点「保留虚拟主屏」。如果没有画面，接回显示器。\\n\\n退出应用前先接回显示器。单屏不支持开机登录。",
-                      @"1. Enable iPad only. Keep your keyboard and mouse connected to the Mac.\\n\\n2. With high refresh active over USB, unplug only the monitor cable. Or connect the paired iPad by USB after removing the monitor.\\n\\n3. Click Keep virtual display within 15 seconds. If the screen stays blank, reconnect the monitor.\\n\\nReconnect a monitor before quitting. Startup login screens are unavailable.");
+    NSString *steps=L(@"1. 开启「iPad 单屏」，键鼠保持连接到 Mac。\n\n2. USB 高刷时只拔主屏视频线。也可以先拔主屏，再用 USB 接入已配对的 iPad。\n\n3. 首次看到可用的桌面后，在 15 秒内点「保留虚拟主屏」。下次使用同一台已配对的 iPad 时自动保留。关闭「iPad 单屏」可清除记录。\n\n没有画面或准备退出应用时，请接回显示器。单屏不支持开机登录。",
+                      @"1. Enable iPad only. Keep your keyboard and mouse connected to the Mac.\n\n2. During USB high refresh, unplug only the monitor cable. Or connect the paired iPad by USB after removing the monitor.\n\n3. When prompted, click Keep virtual display within 15 seconds if the desktop works. SideFlash remembers this paired iPad until you turn off iPad only.\n\nReconnect a monitor if the screen is blank or before quitting. Startup login screens are unavailable.");
     return [NSString stringWithFormat:@"%@\n\n%@",intro,steps];
 }
 - (void)soloHelp:(id)sender {
     NSAlert *sheet=[NSAlert new];
-    sheet.messageText=L(@"如何测试 iPad 单屏",@"How to test iPad only");
+    sheet.messageText=L(@"如何使用 iPad 单屏",@"How to use iPad only");
     sheet.informativeText=[self soloSteps];
     [sheet addButtonWithTitle:L(@"知道了",@"Done")];
     [sheet beginSheetModalForWindow:_panel completionHandler:nil];
@@ -207,7 +209,8 @@
         [self refreshTools];return;
     }
     _allowSolo=sender.state==NSControlStateValueOn;
-    NSUserDefaults *prefs=NSUserDefaults.standardUserDefaults;
+    NSUserDefaults *prefs=[self soloPreferences];
+    if(!_allowSolo)[prefs removeObjectForKey:confirmedSoloKey];
     [prefs setBool:_allowSolo forKey:@"SoloVirtual"];
     [prefs setBool:_allowSolo forKey:@"SoloUSB"];
     [prefs synchronize];
