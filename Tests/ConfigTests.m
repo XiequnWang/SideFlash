@@ -4,6 +4,14 @@
 #include <assert.h>
 int main(void){@autoreleasepool{
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"test.sideflash.solo"];
+    assert(positionSyncEnabled(prefs)&&![prefs boolForKey:@"DisableMainProtection"]);
+    assert(![prefs objectForKey:@"SyncSidecarPosition"]);
+    for(int bits=0;bits<4;bits++){
+        [prefs setVolatileDomain:@{@"SyncSidecarPosition":@((bits&1)!=0),@"DisableMainProtection":@((bits&2)!=0)} forName:NSArgumentDomain];
+        assert(positionSyncEnabled(prefs)==((bits&1)!=0));
+        assert([prefs boolForKey:@"DisableMainProtection"]==((bits&2)!=0));
+    }
+    puts("PASS advanced defaults on, all explicit preferences preserved, no default written to disk");
     for(int bits=0;bits<4;bits++){
         [prefs setVolatileDomain:@{@"SoloUSB":@((bits&1)!=0),@"SoloVirtual":@((bits&2)!=0)} forName:NSArgumentDomain];
         assert(primaryEnabled(prefs)==(bits==3));

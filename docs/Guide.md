@@ -36,10 +36,16 @@ Install the DMG manually once if you have 1.15 or earlier. Run SideFlash from a 
 - With a monitor attached, quitting the app or turning off high refresh releases the virtual display while keeping native Sidecar connected. To end the session, choose **Disconnect Sidecar** or **Disconnect & pause**. A display may still flash when macOS changes the layout.
 - System Settings uses the macOS language for the virtual display name. The app can use a different language.
 - Scaling follows Sidecar or a supported HiDPI size. Changing the size briefly rebuilds the virtual screen. With one main display and an iPad, the last stable placement is reused for a matching setup.
-- **Sync iPad position** is off by default. Turn it on to save the last high refresh placement to native Sidecar the next time high refresh starts. Native and virtual desktops can have different widths or heights. SideFlash keeps their adjoining edges aligned. macOS may still show the old arrangement once while it learns the new position. Turning sync off leaves the saved arrangement in place. To change it manually, turn off high refresh and use Displays → Arrange.
 - **Show in menu bar** is on by default. Turn it off to hide the icon. Open SideFlash again from Finder or Spotlight to return to Settings. When hidden, the **•••** button at the top right of the window opens the same menu, including connection controls and Quit.
 - The optional Control + Option + Command + I shortcut opens settings.
 - Test FPS shows a moving pattern for about 17–20 seconds. Over Wi-Fi it measures complete frames encoded by the Mac. USB provides enqueued and displayed counts on iPad. Both try to read median video round-trip time. This covers only the link. Input-to-display latency also includes other stages. Close the window to stop.
+
+### Advanced
+
+Expand **Settings → Advanced**. Both options default to on. If you previously switched either one off, it stays off.
+
+- **Sync iPad position** saves the last high refresh placement to native Sidecar when high refresh starts. With one monitor and one iPad, the adjoining edges stay aligned even at different scales. The iPad may move once during the first sync. For separate layouts, turn sync off. This leaves the saved position in place. Turn off high refresh and use Displays → Arrange to adjust the native layout.
+- **Keep main display settings** tries to restore the monitor’s settings when Sidecar connects or disconnects. Turn it off if you prefer different settings for each layout. If the collapsed row says **Check main display**, expand it to see which items still differ.
 
 ## Why one high refresh switch?
 

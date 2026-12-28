@@ -24,6 +24,11 @@ static inline NSString *scaleStoreKey(NSArray *choices){
 static inline NSUserDefaults *scaleStore(void){
     return [[NSUserDefaults alloc]initWithSuiteName:@"local.sidecar.refreshswitch"];
 }
+// The menu and the display helper read preferences in different processes.
+// Use the same fallback in both without overwriting an explicit opt-out.
+static inline BOOL positionSyncEnabled(NSUserDefaults *store){
+    return ![store objectForKey:@"SyncSidecarPosition"]||[store boolForKey:@"SyncSidecarPosition"];
+}
 static inline Geometry scaleSelection(Geometry base,NSArray *choices,NSString *choice){
     if(!base.scale || !choice || ![choices containsObject:choice])return base;
     size_t w=0,h=0;

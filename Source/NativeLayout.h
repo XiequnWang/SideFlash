@@ -11,7 +11,7 @@ static BOOL nativePairUnchanged(CGRect original,NSString *key){
 static void prepareNativeLayout(CGRect native){
     NSUserDefaults *store=scaleStore();
     NSString *stamp=NSProcessInfo.processInfo.environment[nativeHDRKey];
-    BOOL sync=[store boolForKey:@"SyncSidecarPosition"];
+    BOOL sync=positionSyncEnabled(store);
     if(!sync&&!stamp.length)return;
     NSString *key=placementKeyFor(native.origin,0);
     if(!key||!nativePairUnchanged(native,key))return;
@@ -33,7 +33,7 @@ static void prepareNativeLayout(CGRect native){
     CGRect mirror={saved,CGSizeMake(layout.width,layout.height)};
     if(!projectOrigin(CGDisplayBounds(primary),mirror,native.size,&target)||
        CGPointEqualToPoint(native.origin,target)||!nativePairUnchanged(native,key))return;
-    // Opt-in. Ask macOS to remember only the native iPad origin. Keep
+    // Ask macOS to remember only the native iPad origin. Keep
     // resolution, scaling, main display and all mirror changes separate.
     CGError result=commitDisplayChange(kCGConfigurePermanently,^CGError(CGDisplayConfigRef c){
         return CGConfigureDisplayOrigin(c,pad,target.x,target.y);

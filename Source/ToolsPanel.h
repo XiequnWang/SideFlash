@@ -214,13 +214,14 @@
     [_linkBadge setFrameOrigin:NSMakePoint(_hideIcon?362:397,NSMinY(_linkBadge.frame))];
     _mainSwitch.state=_ignoreMain?NSControlStateValueOff:NSControlStateValueOn;
     _mainSwitch.enabled=ready&&!solo;
-    _positionSwitch.state=[NSUserDefaults.standardUserDefaults boolForKey:@"SyncSidecarPosition"]?NSControlStateValueOn:NSControlStateValueOff;
+    _positionSwitch.state=positionSyncEnabled(NSUserDefaults.standardUserDefaults)?NSControlStateValueOn:NSControlStateValueOff;
     _positionSwitch.enabled=ready&&!solo&&!_tryingPrimary;
+    [self updateAdvancedButton:_displayWarning&&!solo];
     _mainNote.textColor=_displayWarning&&!solo?NSColor.systemOrangeColor:NSColor.secondaryLabelColor;
     _mainNote.stringValue=solo?L(@"单屏时暂停保护。",@"Paused while iPad is the only display."):
         _displayWarning?displayNotice(_displayWarning):
         _reviewBefore?L(@"正在复核主屏设置…",@"Rechecking main display settings…"):
-        L(@"切换后尝试恢复主屏的 HDR、分辨率、刷新率和色彩描述文件。",@"Try to restore HDR, resolution, refresh rate and color profile when Sidecar connects or disconnects.");
+        L(@"切换随航时尝试恢复主屏的分辨率、刷新率、HDR 和色彩描述文件。",@"Try to restore resolution, refresh rate, HDR and color profile when Sidecar connects or disconnects.");
     _soloSwitch.state=_allowSolo?NSControlStateValueOn:NSControlStateValueOff;
     _soloSwitch.enabled=ready&&!solo&&!_tryingPrimary&&(_allowSolo||_plan.enabled);
     _soloNote.stringValue=_tryingPrimary&&_primaryKept?

@@ -20,7 +20,7 @@
     _tabs.selectedSegment=_page;[body addSubview:_tabs];
     NSMutableArray *views=[NSMutableArray array];
     for(int i=0;i<4;i++){
-        CGFloat height=i==0?212:i==1?505:i==2?296:427;
+        CGFloat height=i==0?212:i==1?386:i==2?296:427;
         NSView *page=[[NSView alloc]initWithFrame:NSMakeRect(22,440+offset-height,480,height)];
         page.hidden=i!=_page;
         [body addSubview:page];[views addObject:page];
@@ -92,53 +92,99 @@
     _checkButton=actionButton(card,NSMakeRect(318,21,141,39),@"",self,@selector(checkFrames:));
     _checkButton.bezelColor=NSColor.controlAccentColor;
 }
+- (void)layoutAdvanced {
+    _advancedButton.image=[NSImage imageWithSystemSymbolName:_advancedOpen?@"chevron.down":@"chevron.right" accessibilityDescription:nil];
+    [_advancedButton setAccessibilityExpanded:_advancedOpen];
+    BOOL hidden=!_advancedOpen;
+    if(_advancedOptions.hidden==hidden)return;
+    // Keep the tab strip and the disclosure button fixed while the page
+    // grows downwards. fitPage also keeps the window on the current screen.
+    NSView *page=_advancedOptions.superview;
+    NSRect frame=page.frame;
+    CGFloat delta=NSHeight(_advancedOptions.frame)*(_advancedOpen?1:-1);
+    frame.origin.y-=delta;frame.size.height+=delta;
+    page.frame=frame;
+    _advancedOptions.hidden=hidden;
+}
+- (void)toggleAdvanced:(id)sender {
+    _advancedOpen=!_advancedOpen;
+    [self layoutAdvanced];
+    [self fitPage];
+    if(_advancedOpen)[self recheckDisplayNotice];
+    [self refreshTools];
+}
+- (void)updateAdvancedButton:(BOOL)warning {
+    BOOL notify=warning&&!_advancedOpen;
+    NSString *title=notify?L(@"高级设置  ·  请检查主屏",@"Advanced  ·  Check main display"):L(@"高级设置",@"Advanced");
+    // The downward chevron is wider. Keep the label aligned in both states.
+    _advancedButton.title=[(_advancedOpen?@" " : @"  ") stringByAppendingString:title];
+    _advancedButton.contentTintColor=notify?NSColor.systemOrangeColor:NSColor.labelColor;
+    [_advancedButton setAccessibilityLabel:title];
+    [_advancedButton setAccessibilityHelp:_advancedOpen?L(@"收起高级设置",@"Hide advanced settings"):L(@"展开高级设置",@"Show advanced settings")];
+}
 - (void)buildOptions:(NSView *)v {
     NSColor *text=NSColor.labelColor;
-    NSView *modes=surface(v,NSMakeRect(0,253,480,247));
+    NSView *basic=[[NSView alloc] initWithFrame:v.bounds];
+    basic.autoresizingMask=NSViewMinYMargin;
+    [v addSubview:basic];
+    NSView *modes=surface(basic,NSMakeRect(0,244,480,137));
     NSString *scale=L(@"高刷缩放",@"Display scaling");
-    labelIn(modes,NSMakeRect(21,206,194,20),scale,13,NSFontWeightMedium,text);
-    _scales=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(238,202,220,29) pullsDown:NO];
+    labelIn(modes,NSMakeRect(21,98,194,20),scale,13,NSFontWeightMedium,text);
+    _scales=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(238,94,220,29) pullsDown:NO];
     [_scales setAccessibilityLabel:scale];_scales.target=self;_scales.action=@selector(scaleChange:);
     _scales.toolTip=L(@"更改缩放时会短暂重建虚拟屏，随航保持连接。",@"Changing size briefly rebuilds the virtual display.");
-    [modes addSubview:_scales];_choices=nil;divider(modes,188);
-    NSString *position=L(@"同步 iPad 位置",@"Sync iPad position");
-    labelIn(modes,NSMakeRect(21,157,350,20),position,13,NSFontWeightSemibold,text);
-    _positionSwitch=switchIn(modes,156,position,self,@selector(positionChoice:));
-    _positionSwitch.toolTip=L(@"仅限一台主屏和一台 iPad。关闭后保留已保存的排列。",@"For one monitor and one iPad. Turning this off keeps the saved arrangement.");
-    labelIn(modes,NSMakeRect(21,135,435,19),L(@"下次开启高刷时，将上次的 iPad 位置保存到原生随航。",@"On next start, save the last high refresh position to native Sidecar."),12.5,NSFontWeightRegular,NSColor.secondaryLabelColor);
-    divider(modes,127);
-    NSString *iconTitle=L(@"在菜单栏显示图标",@"Show in menu bar");
-    labelIn(modes,NSMakeRect(21,96,350,20),iconTitle,13,NSFontWeightSemibold,text);
-    _iconSwitch=switchIn(modes,95,iconTitle,self,@selector(iconChange:));
-    _iconSwitch.toolTip=L(@"隐藏后，重新打开 SideFlash 即可找回设置。",@"Reopen SideFlash to access settings when the icon is hidden.");
-    divider(modes,84);
-    NSString *protect=L(@"保持主屏设置",@"Keep main display settings");
-    labelIn(modes,NSMakeRect(21,51,350,20),protect,13,NSFontWeightSemibold,text);
-    _mainSwitch=switchIn(modes,50,protect,self,@selector(mainChoice:));
-    _mainNote=paragraph(modes,NSMakeRect(21,5,435,42),@"");
-    NSView *prefs=surface(v,NSMakeRect(0,52,480,188));
+    [modes addSubview:_scales];_choices=nil;divider(modes,83);
     NSString *solo=L(@"iPad 单屏 · 实验性",@"iPad only · Experimental");
-    labelIn(prefs,NSMakeRect(21,149,208,20),solo,13,NSFontWeightSemibold,text);
+    labelIn(modes,NSMakeRect(21,51,208,20),solo,13,NSFontWeightSemibold,text);
     NSButton *help=[NSButton buttonWithTitle:@"" target:self action:@selector(soloHelp:)];
     help.bezelStyle=NSBezelStyleHelpButton;
     help.toolTip=L(@"如何测试单屏模式",@"How to test iPad only");
     [help setAccessibilityLabel:help.toolTip];[help sizeToFit];
-    [help setFrameOrigin:NSMakePoint(28+ceil([solo sizeWithAttributes:@{NSFontAttributeName:[NSFont systemFontOfSize:13 weight:NSFontWeightSemibold]}].width),159-NSHeight(help.frame)/2)];
-    [prefs addSubview:help];
-    _soloSwitch=switchIn(prefs,148,solo,self,@selector(soloChange:));
-    _soloNote=paragraph(prefs,NSMakeRect(21,90,435,53),@"");
-    divider(prefs,90);
+    [help setFrameOrigin:NSMakePoint(28+ceil([solo sizeWithAttributes:@{NSFontAttributeName:[NSFont systemFontOfSize:13 weight:NSFontWeightSemibold]}].width),61-NSHeight(help.frame)/2)];
+    [modes addSubview:help];
+    _soloSwitch=switchIn(modes,50,solo,self,@selector(soloChange:));
+    _soloNote=paragraph(modes,NSMakeRect(21,5,435,42),@"");
+    NSView *prefs=surface(basic,NSMakeRect(0,55,480,176));
+    NSString *iconTitle=L(@"在菜单栏显示图标",@"Show in menu bar");
+    labelIn(prefs,NSMakeRect(21,142,350,20),iconTitle,13,NSFontWeightRegular,text);
+    _iconSwitch=switchIn(prefs,141,iconTitle,self,@selector(iconChange:));
+    _iconSwitch.toolTip=L(@"隐藏后，重新打开 SideFlash 即可找回设置。",@"Reopen SideFlash to access settings when the icon is hidden.");
+    divider(prefs,131);
     NSString *login=L(@"登录时启动",@"Launch at login");
-    labelIn(prefs,NSMakeRect(21,56,305,20),login,13,NSFontWeightRegular,text);
-    _loginSwitch=switchIn(prefs,55,login,self,@selector(loginChange:));
+    labelIn(prefs,NSMakeRect(21,101,305,20),login,13,NSFontWeightRegular,text);
+    _loginSwitch=switchIn(prefs,100,login,self,@selector(loginChange:));
+    divider(prefs,90);
     NSString *shortcut=L(@"快捷键打开此窗口",@"Open this window");
-    labelIn(prefs,NSMakeRect(21,17,230,20),shortcut,13,NSFontWeightRegular,text);
-    labelIn(prefs,NSMakeRect(270,17,119,21),@"⌃ ⌥ ⌘ I",14,NSFontWeightMedium,NSColor.secondaryLabelColor).alignment=NSTextAlignmentRight;
-    _keySwitch=switchIn(prefs,16,shortcut,self,@selector(hotkeyChange:));
-    labelIn(v,NSMakeRect(8,12,230,21),L(@"界面语言",@"Language"),13,NSFontWeightRegular,text);
-    NSPopUpButton *lang=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(344,8,131,29) pullsDown:NO];
+    labelIn(prefs,NSMakeRect(21,60,230,20),shortcut,13,NSFontWeightRegular,text);
+    labelIn(prefs,NSMakeRect(270,60,119,21),@"⌃ ⌥ ⌘ I",14,NSFontWeightMedium,NSColor.secondaryLabelColor).alignment=NSTextAlignmentRight;
+    _keySwitch=switchIn(prefs,59,shortcut,self,@selector(hotkeyChange:));
+    divider(prefs,49);
+    labelIn(prefs,NSMakeRect(21,16,230,21),L(@"界面语言",@"Language"),13,NSFontWeightRegular,text);
+    NSPopUpButton *lang=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(330,12,131,29) pullsDown:NO];
     [lang addItemsWithTitles:@[@"简体中文",@"English"]];[lang selectItemAtIndex:showEnglish?1:0];
-    [lang setAccessibilityLabel:L(@"语言",@"Language")];lang.target=self;lang.action=@selector(languageChange:);[v addSubview:lang];
+    [lang setAccessibilityLabel:L(@"语言",@"Language")];lang.target=self;lang.action=@selector(languageChange:);[prefs addSubview:lang];
+
+    _advancedButton=[NSButton buttonWithTitle:@"" target:self action:@selector(toggleAdvanced:)];
+    _advancedButton.frame=NSMakeRect(8,8,460,38);
+    _advancedButton.bordered=NO;_advancedButton.alignment=NSTextAlignmentLeft;
+    _advancedButton.font=[NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
+    _advancedButton.imagePosition=NSImageLeft;
+    _advancedButton.imageHugsTitle=YES;
+    [basic addSubview:_advancedButton];
+    _advancedOptions=[[NSView alloc] initWithFrame:NSMakeRect(0,0,480,147)];
+    _advancedOptions.hidden=YES;[v addSubview:_advancedOptions];
+    NSView *advanced=surface(_advancedOptions,NSMakeRect(0,8,480,139));
+    NSString *position=L(@"同步 iPad 位置",@"Sync iPad position");
+    labelIn(advanced,NSMakeRect(21,105,350,20),position,13,NSFontWeightSemibold,text);
+    _positionSwitch=switchIn(advanced,104,position,self,@selector(positionChoice:));
+    _positionSwitch.toolTip=L(@"仅限一台主屏和一台 iPad。关闭后保留已保存的排列。",@"For one monitor and one iPad. Turning this off keeps the saved arrangement.");
+    labelIn(advanced,NSMakeRect(21,83,435,19),L(@"下次开启高刷时，让原生随航沿用上次的 iPad 位置。",@"Use the last high refresh position for native Sidecar on reconnect."),12.5,NSFontWeightRegular,NSColor.secondaryLabelColor);
+    divider(advanced,74);
+    NSString *protect=L(@"保持主屏设置",@"Keep main display settings");
+    labelIn(advanced,NSMakeRect(21,44,350,20),protect,13,NSFontWeightSemibold,text);
+    _mainSwitch=switchIn(advanced,43,protect,self,@selector(mainChoice:));
+    _mainNote=paragraph(advanced,NSMakeRect(21,1,435,42),@"");
+    [self layoutAdvanced];
 }
 - (NSString *)soloSteps {
     NSString *intro=!_plan.enabled?L(@"先在菜单栏开启「USB 自动连接」。",@"Turn on USB auto-connect in the menu bar first."):
