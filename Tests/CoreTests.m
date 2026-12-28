@@ -25,6 +25,21 @@ int main(void){
     assert(!sharesDisplayEdge(main,CGRectMake(1921,389,1366,1024)));
     assert(!sharesDisplayEdge(main,CGRectMake(1920,1080,1366,1024)));
     puts("PASS position safety, left/right/above, reject gaps, overlap and corner-only");
+    CGPoint projected;
+    CGSize native=CGSizeMake(1314,985),fast=CGSizeMake(1366,1024);
+    CGPoint starts[]={{-1366,378},{1920,-20},{167,-1024},{-150,1080}};
+    CGPoint wants[]={{-1314,378},{1920,-20},{167,-985},{-150,1080}};
+    for(int i=0;i<4;i++){
+        assert(projectOrigin(main,(CGRect){starts[i],fast},native,&projected));
+        assert(CGPointEqualToPoint(projected,wants[i]));
+        assert(projectOrigin(main,(CGRect){wants[i],native},fast,&projected));
+        assert(CGPointEqualToPoint(projected,starts[i]));
+    }
+    assert(!projectOrigin(main,CGRectMake(-1366,-955,1366,1024),native,&projected));
+    assert(!projectOrigin(main,CGRectMake(0,0,1366,1024),native,&projected));
+    assert(!projectOrigin(main,CGRectMake(1921,120,1366,1024),native,&projected));
+    assert(!projectOrigin(main,CGRectMake(NAN,0,1366,1024),native,&projected));
+    puts("PASS edge projection through different native/virtual sizes on all sides, invalid placements rejected");
     FrameStats s={0};
     const char *a="avconferenced recent frames: enqueued: 720, displayed: 667";
     const char *b="avconferenced recent frames: enqueued: 721, displayed: 669";

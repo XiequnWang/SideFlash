@@ -20,7 +20,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     double _deadline;
     NSTimer *_displayTimer;
     NSTimer *_glyphTimer;
-    NSSwitch *_mainSwitch;
+    NSSwitch *_mainSwitch,*_positionSwitch;
     NSTextField *_mainNote;
     BOOL _hideIcon,_allowSolo,_soloActive;
     NSInteger _page;
@@ -479,6 +479,16 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     if(mode==ConnectWiFi)arg=@"connect-wifi";
     if(mode==DisconnectWiFi)arg=@"disconnect-wifi";
     job.arguments=@[arg];
+    if(mode==Standard){
+        NSMutableDictionary *env=NSProcessInfo.processInfo.environment.mutableCopy;
+        [env removeObjectForKey:nativeHDRKey];
+        if(continuation&&_baseline&&!_ignoreMain&&!_locked&&!_plan.asleep&&
+           NSProcessInfo.processInfo.systemUptime<_deadline&&![self adjustingDisplays]){
+            NSString *stamp=nativeCorrection(_baseline,[self readMainDisplay],displays(NO));
+            if(stamp)env[nativeHDRKey]=stamp;
+        }
+        job.environment=env;
+    }
     if(mode==ConnectWiFi){
         NSMutableDictionary *environment=NSProcessInfo.processInfo.environment.mutableCopy;
         if(_requestedWiFi)environment[wirelessSelection]=_requestedWiFi;

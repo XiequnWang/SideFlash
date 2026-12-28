@@ -29,7 +29,7 @@ static BOOL ours(void){
 static BOOL pairValid(void){
     return validPad() && ours() && CGDisplayMirrorsDisplay(pad)==source && !CGDisplayIsInMirrorSet(primary);
 }
-static CGError apply(CGError (^operation)(CGDisplayConfigRef)){
+static CGError commitDisplayChange(CGConfigureOption scope,CGError (^operation)(CGDisplayConfigRef)){
     CGDisplayConfigRef conf=NULL;
     CGError e=CGBeginDisplayConfiguration(&conf);
     if(e)return e;
@@ -37,9 +37,12 @@ static CGError apply(CGError (^operation)(CGDisplayConfigRef)){
     if(e){ CGCancelDisplayConfiguration(conf);return e; }
     CGDisplayFadeReservationToken token=kCGDisplayFadeReservationInvalidToken;
     if(primary==CGMainDisplayID()&&unlockedConsole())CGAcquireDisplayFadeReservation(1.0,&token);
-    CGError result=CGCompleteDisplayConfiguration(conf,kCGConfigureForAppOnly);
+    CGError result=CGCompleteDisplayConfiguration(conf,scope);
     if(token)CGReleaseDisplayFadeReservation(token);
     return result;
+}
+static CGError apply(CGError (^operation)(CGDisplayConfigRef)){
+    return commitDisplayChange(kCGConfigureForAppOnly,operation);
 }
 static void undoMirror(void){
     if(ours()&&CGDisplayIsOnline(pad)&&CGDisplayMirrorsDisplay(pad)==source && !CGDisplayIsMain(pad)) {
@@ -67,7 +70,7 @@ static MirrorDecision desktopMirrorState(void){
     return desktopMirrorDecision(source,CGDisplayMirrorsDisplay(pad),CGDisplayIsInMirrorSet(primary),
         CGDisplayIsInMirrorSet(pad),CGDisplayIsInMirrorSet(source),CGDisplayMirrorsDisplay(source)!=0,extra);
 }
-static int mirror(CGPoint anchor){
+static int mirror(CGRect connected){
     CGDisplayRegisterReconfigurationCallback(changedOutput, NULL);
     for(int i=0;i<16 && !stopped() && !modeIsGood(source);i++)spin(.05);
     if(stopped())return 11;
@@ -85,18 +88,19 @@ static int mirror(CGPoint anchor){
         for(int i=0;i<16&&!stopped()&&(!pairValid()||!modeIsGood(source));i++)spin(.05);
         if(!pairValid()||!modeIsGood(source))return 13;
         NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"local.sidecar.refreshswitch"];
-        CGPoint native=anchor;
+        CGPoint native=connected.origin, fallback=native;
         NSString *key=placementKey(native);
-        anchor=rememberedOrigin(prefs,key,native);
+        if(key)projectOrigin(CGDisplayBounds(primary),connected,CGSizeMake(layout.width,layout.height),&fallback);
+        CGPoint anchor=rememberedOrigin(prefs,key,fallback);
         // macOS rejects a combined mirror, origin and mode change.
         if(!CGPointEqualToPoint(anchor,CGDisplayBounds(source).origin)){
             CGError originError=apply(^CGError(CGDisplayConfigRef c){return CGConfigureDisplayOrigin(c,source,anchor.x,anchor.y);});
             spin(.55);
             if((originError || !CGPointEqualToPoint(anchor,CGDisplayBounds(source).origin)) &&
-               !CGPointEqualToPoint(anchor,native) && pairValid()){
+               !CGPointEqualToPoint(anchor,fallback) && pairValid()){
                 [prefs removeObjectForKey:@"MirrorPosition"];
-                anchor=native;
-                if(apply(^CGError(CGDisplayConfigRef c){return CGConfigureDisplayOrigin(c,source,native.x,native.y);}))return 14;
+                anchor=fallback;
+                if(apply(^CGError(CGDisplayConfigRef c){return CGConfigureDisplayOrigin(c,source,fallback.x,fallback.y);}))return 14;
                 spin(.55);
             }
         }
@@ -144,15 +148,24 @@ static int mirror(CGPoint anchor){
     return rc;
 }
 #include "MirrorOwner.h"
-static int attach(CGPoint anchor, const char *exe){
+#include "NativeLayout.h"
+static int attach(CGRect connected, const char *exe){
     if(stopped())return 0;
     pad=displays(NO);
     if(!validPad() || CGDisplayIsInMirrorSet(pad)||CGDisplayIsInMirrorSet(primary))return 2;
     layout=preferredGeometry(pad);
     if(!layout.scale)return 17;
-    if(!makeSource() || !ours())return 10;
+    prepareNativeLayout(connected);
     if(stopped())return 0;
-    return holdMirror(anchor,exe);
+    if(!validPad()||CGDisplayIsInMirrorSet(pad)||CGDisplayIsInMirrorSet(primary))return 2;
+    connected=CGDisplayBounds(pad);
+    if(CGRectIsEmpty(connected))return 2;
+    CGDisplayFadeReservationToken token=kCGDisplayFadeReservationInvalidToken;
+    if(unlockedConsole())CGAcquireDisplayFadeReservation(1.5,&token);
+    @try{if(!makeSource() || !ours())return 10;}
+    @finally{if(token)CGReleaseDisplayFadeReservation(token);}
+    if(stopped())return 0;
+    return holdMirror(connected,exe);
 }
 static int run(const char *exe){
     primary=CGMainDisplayID();pad=displays(NO);
@@ -162,7 +175,7 @@ static int run(const char *exe){
     if(CGRectIsEmpty(old))return 2;
     // Mirror ownership is independent from the Sidecar session. Releasing
     // the virtual display must never issue a second Sidecar connection.
-    @try {return attach(old.origin,exe);}
+    @try {return attach(old,exe);}
     @finally {
         releaseSource();
     }
@@ -211,12 +224,12 @@ int main(int argc,const char **argv){@autoreleasepool{
         if(argc==2 && !strcmp(argv[1],"connect-usb"))return wireSession(NO,NO,0);
         if(argc==2 && !strcmp(argv[1],"check-usb"))return wireSession(NO,YES,0);
         if(argc==2 && !strcmp(argv[1],"disconnect-usb"))return wireSession(YES,NO,0);
-        if(argc==10&&!strcmp(argv[1],"mirror")){
+        if(argc==12&&!strcmp(argv[1],"mirror")){
             size_t w=atoi(argv[7]), h=atoi(argv[8]), scale=atoi(argv[9]);
             layout=geometry(w,h,w*scale,h*scale);
             if(!layout.scale)return 17;
             source=atoi(argv[2]);pad=atoi(argv[3]);primary=atoi(argv[4]);
-            return mirror(CGPointMake(atoi(argv[5]),atoi(argv[6])));
+            return mirror(CGRectMake(atoi(argv[5]),atoi(argv[6]),atoi(argv[10]),atoi(argv[11])));
         }
         if(argc!=2||strcmp(argv[1],"standard"))return 22;
         return run(argv[0]);

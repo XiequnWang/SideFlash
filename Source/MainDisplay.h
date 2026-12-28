@@ -147,6 +147,22 @@ typedef NS_OPTIONS(NSUInteger, DisplayFix) {
 }
 @end
 
+// A fresh desktop connection can pass through a native Sidecar preset with
+// different HDR, even when the final mirror already matches the main screen.
+// Authorize a single correction only for that exact intermediate state.
+static NSString *const nativeHDRKey=@"SideFlashNativeHDR";
+static inline NSString *nativeStamp(MainDisplayState *state,ScreenID tablet){
+    if(!state.uuid.length||!state.hdr||!tablet||state.otherScreens.count||
+       state.sidecar.count!=1||![state.sidecar containsObject:@[@(tablet),@0]])return nil;
+    return [NSString stringWithFormat:@"%@/%u/%u/%@/%@",state.uuid,state.screen,tablet,
+            [state.mode componentsJoinedByString:@","],state.hdr];
+}
+static inline NSString *nativeCorrection(MainDisplayState *before,MainDisplayState *now,ScreenID tablet){
+    if(!before||before.sidecar.count||![before sameMonitor:now]||
+       [now changesFrom:before]!=FixHDR)return nil;
+    return nativeStamp(now,tablet);
+}
+
 // A mode change can also fix HDR. HDR can in turn change the active profile.
 // Re-read between steps. Never retry a rejected or ineffective change.
 static inline DisplayFix nextDisplayFix(DisplayFix changes,DisplayFix tried){

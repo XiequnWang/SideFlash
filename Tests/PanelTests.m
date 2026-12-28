@@ -60,6 +60,8 @@
     assert([[self makeMenu] itemWithTitle:@"Settings…"]);
     assert(_tabs.segmentCount==3&&_pages.count==3);
     assert(_mainSwitch.state==NSControlStateValueOn&&[_mainNote.stringValue containsString:@"HDR"]);
+    assert(_positionSwitch.enabled&&[_positionSwitch.toolTip containsString:@"one monitor"]);
+    assert(!NSIntersectsRect(_positionSwitch.frame,_scales.frame)&&!NSIntersectsRect(_positionSwitch.frame,_iconSwitch.frame));
     assert([[self soloSteps] containsString:@"USB auto-connect"]&&[[self soloSteps] containsString:@"Keep virtual display"]);
     _displayWarning=YES;[self refreshTools];assert([_mainNote.stringValue containsString:@"System Settings"]);
     _displayWarning=NO;
@@ -134,7 +136,7 @@
     _confirmPanel.releasedWhenClosed=NO;
     [self keepPrimary:nil];
     assert(!_confirmPanel&&self.phase==Live&&_primaryKept);
-    assert(!_soloSwitch.enabled&&[_soloNote.stringValue containsString:@"Reconnect"]);
+    assert(!_positionSwitch.enabled&&!_soloSwitch.enabled&&[_soloNote.stringValue containsString:@"Reconnect"]);
     assert(![[self makeMenu] itemWithTitle:@"iPad only · 120 Hz"].enabled);
     [self turnOffHighRefresh:nil];assert(self.phase==Live);
     [self.control closeFile];

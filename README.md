@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg"><strong>Download v1.14 DMG · Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg"><strong>Download v1.15 DMG · Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
@@ -17,6 +17,8 @@
 SideFlash is a free, open-source menu bar app for macOS. It creates a 120 Hz virtual display on your Mac and mirrors it to an iPad over Apple Sidecar. You can keep your main monitor at its own refresh rate or try using an iPad as the only display for an unlocked Mac mini.
 
 No iPad app, subscription or third-party display driver is required.
+
+**[New in 1.15](https://github.com/XiequnWang/SideFlash/releases/tag/v1.15)** · Keep your iPad on the same side when reconnecting. SideFlash also checks the main display’s HDR setting earlier to reduce flashes during USB connections.
 
 <p align="center">
   <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad receiver">
@@ -27,15 +29,17 @@ No iPad app, subscription or third-party display driver is required.
 
 ## Get SideFlash
 
-**[Download SideFlash 1.14 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
+**[Download SideFlash 1.15 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
 
-1. Double-click `SideFlash-1.14-arm64.dmg` and drag **SideFlash** into **Applications**.
+1. Double-click `SideFlash-1.15-arm64.dmg` and drag **SideFlash** into **Applications**.
 2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
 3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
 
+**Updating?** If the iPad is your only display, reconnect a monitor first. Quit SideFlash, replace the copy in Applications and reopen it. Your existing settings carry over.
+
 ### If macOS blocks the first launch
 
-This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.14).
+This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.15).
 
 1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
 2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
@@ -48,9 +52,9 @@ Missing the button? Try opening SideFlash from Applications again, then return t
 <details>
 <summary>Optional · Verify the download or build from source</summary>
 
-Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.14-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.15-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
 
-[Download v1.14 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.14.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
+[Download v1.15 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.15.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
 
 1. If needed, run `xcode-select --install` in Terminal and finish the installation.
 2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
@@ -59,7 +63,7 @@ Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases
 If you prefer Git, you can clone and build the release directly.
 
 ```sh
-git clone --depth 1 --branch v1.14 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.15 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -88,8 +92,19 @@ Keep a monitor attached. Confirm [Apple Sidecar](https://support.apple.com/en-us
 | Cable switching | Try Wi-Fi when unplugged and prefer USB when reattached. SideFlash tries to keep the virtual display alive for the same paired iPad. |
 | USB auto-connect | Connect on launch, cable attachment or wake after unlock. A manual disconnect pauses automatic attempts. |
 | Menu bar icon | Turn off **Show in menu bar** in Settings. Reopen SideFlash from Finder for settings and the **•••** menu. |
-| Main display protection | After a change, try to restore the same monitor's resolution, refresh rate, HDR and color profile. A brief flash is still possible. |
+| Sync iPad position | With one monitor and one iPad, keep native Sidecar and high refresh aligned even at different display scales. Off by default. |
+| Keep main display settings | Check HDR before mirroring and try to restore the same monitor’s resolution, refresh rate, HDR and color profile after switching. |
 | FPS and round trip | Run a moving test for about 20 seconds from **Settings → FPS**. Round trip covers the video link. It does not measure keypress-to-screen delay. |
+
+### Does your iPad switch sides when it reconnects?
+
+macOS can remember separate positions for native Sidecar and the high refresh desktop. If your iPad briefly appears on the wrong side, try this with one monitor and one iPad.
+
+1. With high refresh on, place the iPad desktop where you want it in **System Settings → Displays → Arrange**. Close System Settings.
+2. In SideFlash, enable **Settings → Sync iPad position**. The next time high refresh starts, SideFlash saves the matching position to native Sidecar. The iPad may move once during that first sync.
+3. Leave **Keep main display settings** on if your monitor briefly goes black. SideFlash can correct an HDR change before mirroring. Some monitors may still flash while the signal changes.
+
+[See the settings](docs/Guide.md#options) · [USB reconnect test](docs/Measurements.md#usb-reconnect)
 
 ### Can I use just an iPad with a Mac mini?
 

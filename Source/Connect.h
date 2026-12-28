@@ -68,15 +68,24 @@ static int wireSession(BOOL disconnect, BOOL checkOnly,uint64_t requiredCable){
         id conf=makeConfig();
         if(!conf)return 30;
         __block BOOL answered=NO, success=NO;
-        [mgr connectToDevice:chosen withConfig:conf completion:^(NSError *e){
-            dispatch_async(dispatch_get_main_queue(),^{
-                answered=YES;success=e==nil;
-                if(e)show("USB connection returned %s %ld",e.domain.UTF8String,(long)e.code);
-            });
-        }];
-        for(int i=0;i<200 && !answered;i++){
-            spin(.1);
-            if(stopped() || (i%5==4 && soleUSBPad()!=cable))return 35;
+        // Cover the initial desktop attach too. This is best effort, with
+        // a short expiry even if Sidecar times out. Never draw a black fade.
+        CGDisplayFadeReservationToken token=kCGDisplayFadeReservationInvalidToken;
+        if(!requiredCable&&unlockedConsole()&&independentMain(CGMainDisplayID()))
+            CGAcquireDisplayFadeReservation(3.0,&token);
+        @try{
+            [mgr connectToDevice:chosen withConfig:conf completion:^(NSError *e){
+                dispatch_async(dispatch_get_main_queue(),^{
+                    answered=YES;success=e==nil;
+                    if(e)show("USB connection returned %s %ld",e.domain.UTF8String,(long)e.code);
+                });
+            }];
+            for(int i=0;i<200 && !answered;i++){
+                spin(.1);
+                if(stopped() || (i%5==4 && soleUSBPad()!=cable))return 35;
+            }
+        }@finally{
+            if(token)CGReleaseDisplayFadeReservation(token);
         }
         if(!success&&!controlledPad())return 34;
     }

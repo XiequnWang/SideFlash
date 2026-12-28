@@ -11,7 +11,8 @@ static void expectLine(FILE *events,const char *value){
 }
 int main(int argc,const char **argv){@autoreleasepool{
     alarm(12);
-    if(argc==10&&!strcmp(argv[1],"mirror")){
+    if(argc==12&&!strcmp(argv[1],"mirror")){
+        assert(atoi(argv[5])==-1314&&atoi(argv[6])==378&&atoi(argv[10])==1314&&atoi(argv[11])==985);
         printf("READY %s\n",argv[3]);fflush(stdout);
         char action=0;
         while(read(STDIN_FILENO,&action,1)==1){
@@ -21,7 +22,7 @@ int main(int argc,const char **argv){@autoreleasepool{
     }
     if(argc==2&&!strcmp(argv[1],"owner")){
         primary=CGMainDisplayID();source=123456789;pad=123456790;
-        return holdMirror(CGPointZero,argv[0]);
+        return holdMirror(CGRectMake(-1314,378,1314,985),argv[0]);
     }
     if(!unlockedConsole()){puts("SKIP handoff pipe test while locked");return 0;}
     NSTask *owner=[NSTask new];

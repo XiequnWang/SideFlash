@@ -30,14 +30,15 @@ static int disconnectWhileMirrored(char command){
     if(wired?!soleUSBPad():!noUSBPad())return 35;
     return disconnectPad(device)?0:36;
 }
-static int holdMirror(CGPoint anchor,const char *exe){
+static int holdMirror(CGRect connected,const char *exe){
     NSURL *url=[NSURL fileURLWithPath:[NSString stringWithUTF8String:exe]];
     while(!stopped())@autoreleasepool{
         NSPipe *life=NSPipe.pipe;
         NSTask *child=[NSTask new];child.executableURL=url;
         child.arguments=@[@"mirror",@(source).stringValue,@(pad).stringValue,@(primary).stringValue,
-                          @((int)anchor.x).stringValue,@((int)anchor.y).stringValue,
-                          @(layout.width).stringValue,@(layout.height).stringValue,@(layout.scale).stringValue];
+                          @((int)connected.origin.x).stringValue,@((int)connected.origin.y).stringValue,
+                          @(layout.width).stringValue,@(layout.height).stringValue,@(layout.scale).stringValue,
+                          @((int)connected.size.width).stringValue,@((int)connected.size.height).stringValue];
         child.standardInput=life;child.standardOutput=NSFileHandle.fileHandleWithStandardOutput;
         if(![child launchAndReturnError:NULL])return 16;
         struct pollfd input={STDIN_FILENO,POLLIN,0};

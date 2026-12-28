@@ -38,6 +38,22 @@ static FakeDisplay *sample(BOOL attached){
     return self.reading;
 }
 - (void)test {
+    FakeDisplay *desk=sample(NO),*native=sample(YES);
+    native.sidecar=[NSSet setWithObject:@[@42,@0]];
+    assert(!nativeCorrection(desk,native,42));
+    native.hdr=@NO;
+    NSString *plan=nativeCorrection(desk,native,42);
+    assert(plan&&[plan isEqual:nativeStamp(native,42)]);
+    assert(!nativeCorrection(desk,native,41));
+    assert(!nativeCorrection(sample(YES),native,42));
+    native.hdr=@YES;assert(![plan isEqual:nativeStamp(native,42)]);
+    desk.hdr=@NO;assert(nativeCorrection(desk,native,42));
+    native.mode=@[@1920,@1080,@3840,@2160,@60];assert(!nativeCorrection(desk,native,42));
+    native.mode=desk.mode;native.sidecar=[NSSet setWithObject:@[@42,@123]];
+    assert(!nativeCorrection(desk,native,42));
+    native.sidecar=[NSSet setWithObject:@[@42,@0]];native.otherScreens=desk.otherScreens=[NSSet setWithObject:@21];
+    assert(!nativeCorrection(desk,native,42));
+    puts("PASS native HDR correction requires an exact, unmirrored, stable two-display transition");
     FakeDisplay *first=[self begin],*changed=sample(YES);
     [self pair:changed];
     assert(!first.writes.count&&!_baseline&&!_displayWarning);

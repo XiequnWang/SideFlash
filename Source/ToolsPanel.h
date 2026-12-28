@@ -37,6 +37,9 @@
     NSMenu *menu=[self makeMenu];
     [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMaxX(sender.bounds)-menu.size.width,-4) inView:sender];
 }
+- (void)positionChoice:(NSSwitch *)sender {
+    [NSUserDefaults.standardUserDefaults setBool:sender.state==NSControlStateValueOn forKey:@"SyncSidecarPosition"];
+}
 - (void)iconChange:(NSSwitch *)sender {
     _hideIcon=sender.state!=NSControlStateValueOn;
     [NSUserDefaults.standardUserDefaults setBool:_hideIcon forKey:@"HideMenuBarIcon"];
@@ -207,6 +210,8 @@
     [_linkBadge setFrameOrigin:NSMakePoint(_hideIcon?362:397,NSMinY(_linkBadge.frame))];
     _mainSwitch.state=_ignoreMain?NSControlStateValueOff:NSControlStateValueOn;
     _mainSwitch.enabled=ready&&!solo;
+    _positionSwitch.state=[NSUserDefaults.standardUserDefaults boolForKey:@"SyncSidecarPosition"]?NSControlStateValueOn:NSControlStateValueOff;
+    _positionSwitch.enabled=ready&&!solo&&!_tryingPrimary;
     _mainNote.textColor=_displayWarning?NSColor.systemOrangeColor:NSColor.secondaryLabelColor;
     _mainNote.stringValue=solo?L(@"单屏时暂停保护。",@"Paused while iPad is the only display."):
         _displayWarning?L(@"主屏设置有变化。请在「系统设置 → 显示器」中确认。",@"Check the main display in System Settings → Displays. Some settings changed."):

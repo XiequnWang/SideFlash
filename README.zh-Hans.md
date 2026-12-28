@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg"><strong>下载 v1.14 DMG · Apple 芯片</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg"><strong>下载 v1.15 DMG · Apple 芯片</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">最新版本</a> ·
   <a href="docs/Guide.zh-Hans.md">使用指南</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">反馈问题</a>
@@ -17,6 +17,8 @@
 SideFlash 是一款免费开源的 macOS 菜单栏应用。它在 Mac 上创建一块 120 Hz 虚拟屏，通过苹果随航镜像到 iPad。你可以让主屏保持原有刷新率，也可以在 Mac mini 已登录并解锁后，尝试只用一台 iPad 当显示器。
 
 iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
+
+**[1.15 新功能](https://github.com/XiequnWang/SideFlash/releases/tag/v1.15)** · 让 iPad 重连时留在主屏的同一侧。插入 USB 时，SideFlash 也会提前检查主屏的 HDR 设置，减少闪黑。
 
 <p align="center">
   <img src="docs/FPS.zh.png" width="46%" alt="USB 检测显示 iPad 接收端报告的显示帧率">
@@ -27,15 +29,17 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 
 ## 下载与安装
 
-**[下载 SideFlash 1.14 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
+**[下载 SideFlash 1.15 安装包](https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg)**　适用于 Apple 芯片 Mac（M 系列），macOS 14 或更高版本。无需编译。点左上角的苹果菜单，选择「关于本机」即可查看芯片。
 
-1. 双击下载的 `SideFlash-1.14-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
+1. 双击下载的 `SideFlash-1.15-arm64.dmg`，把 **SideFlash** 拖到 **Applications（应用程序）**。
 2. 等拷贝完成，推出磁盘映像。在 Finder 的「应用程序」中双击 **SideFlash**。
 3. 在屏幕顶部的菜单栏找到 iPad 图标，点开就可以连接。应用没有常驻程序坞图标。
 
+**从旧版升级**　如果目前只用 iPad 显示桌面，请先接回实体显示器。退出 SideFlash，替换「应用程序」里的旧版，再重新打开。原有设置会保留。
+
 ### 首次打开时被 macOS 拦截
 
-这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.14)并信任该应用时，才继续以下步骤。
+这个版本使用临时签名，未使用 Developer ID 签名，也未经 Apple 公证。如果提示**无法验证开发者**，或 **Apple 无法检查 App 是否包含恶意软件**，只有在确认下载自[本项目的 GitHub 发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.15)并信任该应用时，才继续以下步骤。
 
 1. 关闭提示，依次点开苹果菜单 → **系统设置（System Settings）→ 隐私与安全性（Privacy & Security）**。
 2. 向下滚动到 **安全性（Security）**，找到提到 **SideFlash** 的提示，点击 **仍要打开（Open Anyway）**。
@@ -48,9 +52,9 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 <details>
 <summary>可选 · 校验下载文件或从源码构建</summary>
 
-从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.14/SideFlash-1.14-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.14-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
+从同一发布页下载 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg.sha256)，与 DMG 放在同一目录，保留原文件名。在该目录的终端运行 `shasum -a 256 -c SideFlash-1.15-arm64.dmg.sha256`。如校验失败，请勿安装。校验值只能帮助确认文件一致，不能替代苹果公证。
 
-[下载 v1.14 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.14.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
+[下载 v1.15 源码](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.15.zip) · [构建脚本](Source/make.sh) · [MIT 许可证](LICENSE)
 
 1. 如果还没装命令行工具，在终端执行 `xcode-select --install`，按提示完成安装。
 2. 解压源码。在终端输入 `cd` 并加一个空格，把解压后的文件夹拖进终端，再按回车。
@@ -59,7 +63,7 @@ iPad 端无需安装应用，也不需要订阅或第三方显示驱动。
 习惯使用 Git 的话，也可以直接克隆并构建这个版本。
 
 ```sh
-git clone --depth 1 --branch v1.14 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.15 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -86,8 +90,19 @@ sh Source/make.sh
 | 有线与无线切换 | 拔线时尝试转到 Wi-Fi，插线时优先用 USB。切换过程中会尽量保留同一台已配对 iPad 的虚拟屏。 |
 | USB 自动连接 | 应用启动、接入数据线、唤醒解锁后尝试连接。手动断开后暂停。 |
 | 菜单栏图标 | 在设置中关闭「在菜单栏显示图标」。从访达重新打开 SideFlash 可进入设置，点右上角「⋯」可使用原来的菜单。 |
-| 保持主屏设置 | 切换后尝试恢复同一块主屏的分辨率、刷新率、HDR 和色彩描述文件。显示器仍可能短闪。 |
+| 同步 iPad 位置 | 适用于一块主屏和一台 iPad。即使原生随航和高刷的缩放不同，也能让两块屏幕的相邻边缘对齐。默认关闭。 |
+| 保持主屏设置 | 在建立镜像前检查 HDR，切换后尝试恢复同一块主屏的分辨率、刷新率、HDR 和色彩描述文件。 |
 | 帧率与往返时间 | 在「设置 → 帧率」中启动约 20 秒的滚动检测。往返时间只覆盖视频链路，不能据此推算从按键到屏幕亮起的延迟。 |
+
+### iPad 重连时先跑到另一侧，怎么办？
+
+macOS 会分别记住原生随航和高刷桌面的位置。如果只接了一块主屏和一台 iPad，可以这样设置。
+
+1. 开启高刷，在 **系统设置 → 显示器 → 排列** 中把 iPad 桌面拖到想要的位置，然后关闭系统设置。
+2. 在 SideFlash 中打开 **设置 → 同步 iPad 位置**。下次启动高刷时，SideFlash 会把对应的位置保存到原生随航。首次同步时画面可能还会跳一次。
+3. 如果主屏在插线时短暂变黑，请确认已开启「保持主屏设置」。SideFlash 会在建立镜像前尝试纠正 HDR 变化。部分显示器在重新同步信号时仍可能短闪。
+
+[查看设置界面](docs/Guide.zh-Hans.md) · [USB 重连实测](docs/Measurements.md#usb-reconnect)
 
 ### Mac mini 可以只接一台 iPad 吗？
 
