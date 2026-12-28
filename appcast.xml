@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
---><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><title>SideFlash</title><sparkle:bundleIdentifier>local.sidecar.refreshswitch</sparkle:bundleIdentifier><item><title>SideFlash 1.16</title><link>https://github.com/XiequnWang/SideFlash/releases/tag/v1.16</link><pubDate>Mon, 28 Dec 2026 03:47:48 GMT</pubDate><description>&lt;p&gt;&lt;b&gt;SideFlash 1.16&lt;/b&gt;&lt;/p&gt;
-&lt;p&gt;Check for releases from the menu bar. In Settings → Updates, choose daily checks or automatic installation. SideFlash waits for Sidecar to disconnect and a separate display to be active before restarting.&lt;/p&gt;
-&lt;p&gt;从菜单栏检查更新。在「设置 → 更新」中选择每天检查或自动安装。SideFlash 会等随航断开且主屏可用后再重启。使用 iPad 单屏时，请先接回显示器。&lt;/p&gt;
-</description><sparkle:version>19</sparkle:version><sparkle:shortVersionString>1.16</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements><enclosure url="https://github.com/XiequnWang/SideFlash/releases/download/v1.16/SideFlash-1.16-arm64.dmg" type="application/octet-stream" length="2608689" sparkle:edSignature="iO1c+D0k+3/tMNpECVO9VPWB8VYQqjnTyB/dn8m0yOJgqb/FHxWA8YncYKYNsFZa4ycB36ABxQGqWhyovQzhCw=="></enclosure></item></channel></rss><!-- sparkle-signatures:
-edSignature: cImddJWKRX8tSbOnuHYHoeuhV4tTBvjHmltJdoe3vxXUBl10sWdMuizwEWJFR91lgK7ILz5zDXjRixZFXCOLCg==
-length: 1699
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><title>SideFlash</title><sparkle:bundleIdentifier>local.sidecar.refreshswitch</sparkle:bundleIdentifier><item><title>SideFlash 1.16.1</title><link>https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.1</link><pubDate>Mon, 28 Dec 2026 04:01:38 GMT</pubDate><description>&lt;p&gt;&lt;b&gt;SideFlash 1.16.1&lt;/b&gt;&lt;/p&gt;
+&lt;p&gt;A slow check alone no longer triggers a main display warning. SideFlash rechecks without changing your settings, lists only confirmed differences and clears the warning when they recover.&lt;/p&gt;
+&lt;p&gt;主屏检查超时不再直接报警。SideFlash 会以只读方式复核，仅提示仍有差异的具体设置，恢复后提示自动消失。&lt;/p&gt;
+</description><sparkle:version>20</sparkle:version><sparkle:shortVersionString>1.16.1</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements><enclosure url="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.1/SideFlash-1.16.1-arm64.dmg" type="application/octet-stream" length="2612825" sparkle:edSignature="L9RixiAYJHb8CPjClcIFLwqqFXSi0qnd/qznoG3ECsNK5WEisc8y9rfrgtyu3+uUfG8cxxcRLu2i9esh4f/ZCA=="></enclosure></item></channel></rss><!-- sparkle-signatures:
+edSignature: 1NPsjuURE1NXBbprL22JFR8XnRp5F1qwE+Z30gS9Dm7wtdbDuXS0vwFHBCnTdt5ZdXzMzRR6sNCTLzPpWsPcCQ==
+length: 1639
 -->
