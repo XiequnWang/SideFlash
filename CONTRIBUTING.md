@@ -22,6 +22,26 @@ Run the tests from a logged-in graphical desktop. They use a test menu bar item,
 | `sh Tests/run.sh --usb` | Connect one trusted iPad over USB. Checks cable observers and simulated wake events. |
 | `sh Tests/run.sh --windows` | Briefly shows the settings panel and help sheet. Checks focus, reopening, screen selection and restoring a minimized window. |
 | `sh Scripts/package.sh` | Builds a drag-to-install disk image, verifies it and writes a matching `.dmg.sha256` file. The app is ad hoc signed and has no Apple notarization. |
+| `python3 -B Tests/update-cycle.py` | Runs the Sparkle installer on throwaway app bundles with an ephemeral key and a loopback-only server. Verifies delayed installation, relaunch, rejection of modified files and same-version handling. |
+
+## Maintaining updates
+
+The first build or test downloads [Sparkle 2.11.1](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.1). `Source/sparkle.sh` verifies its SHA-256 before extraction. Set `SIDEFLASH_CACHE` to change the archive cache directory. The app includes the framework license. Routine builds and tests never need a release signing key.
+
+Forks should replace the bundle ID, feed URL, public key, signing account and release URLs before distributing builds. Otherwise Sparkle can offer the upstream release. Do not commit signing material. Keep a secure independent backup of your Sparkle signing key. Losing it can require a manual upgrade for every user.
+
+For a release, bump both bundle versions and add short bilingual notes in `docs/releases/<version>.html`. With the project key in the login Keychain, run the following from the repository root.
+
+```sh
+sh Tests/run.sh
+python3 -B Tests/update-cycle.py
+mkdir -p dist
+(cd dist && sh ../Scripts/package.sh)
+version="$(plutil -extract CFBundleShortVersionString raw Source/Info.plist)"
+python3 -B Scripts/appcast.py dist "docs/releases/$version.html"
+```
+
+Verify the mounted DMG against the tagged source, test the build locally and publish the exact DMG and checksum as GitHub Release assets. Copy the signed `dist/appcast.xml` unchanged to the root of the separate `gh-pages` branch. Check the served bytes and the Sparkle result. The feed is deliberately limited to the latest Apple silicon build. No publishing credentials are needed by the app.
 
 ## Reporting a problem
 

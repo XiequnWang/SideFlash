@@ -14,25 +14,26 @@
     _actionsButton=[NSButton buttonWithImage:[NSImage imageWithSystemSymbolName:@"ellipsis.circle" accessibilityDescription:actions] target:self action:@selector(showActions:)];
     _actionsButton.bordered=NO;_actionsButton.toolTip=actions;
     _actionsButton.frame=NSMakeRect(473,521+offset,29,27);[body addSubview:_actionsButton];
-    _tabs=[NSSegmentedControl segmentedControlWithLabels:@[L(@"帧率",@"FPS"),L(@"设置",@"Settings"),L(@"使用指南",@"Quick start")]
+    _tabs=[NSSegmentedControl segmentedControlWithLabels:@[L(@"帧率",@"FPS"),L(@"设置",@"Settings"),L(@"更新",@"Updates"),L(@"使用指南",@"Quick start")]
         trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(selectPage:)];
     _tabs.frame=NSMakeRect(20,452+offset,484,32);_tabs.segmentDistribution=NSSegmentDistributionFillEqually;
     _tabs.selectedSegment=_page;[body addSubview:_tabs];
     NSMutableArray *views=[NSMutableArray array];
-    for(int i=0;i<3;i++){
-        NSView *page=[[NSView alloc]initWithFrame:NSMakeRect(22,13+offset+(i==0?215:i==1?-78:0),480,i==0?212:i==1?505:427)];
+    for(int i=0;i<4;i++){
+        CGFloat height=i==0?212:i==1?505:i==2?296:427;
+        NSView *page=[[NSView alloc]initWithFrame:NSMakeRect(22,440+offset-height,480,height)];
         page.hidden=i!=_page;
         [body addSubview:page];[views addObject:page];
     }
     _pages=views;
     [self buildMeter:_pages[0]];
-    [self buildOptions:_pages[1]];[self buildGuide:_pages[2]];
+    [self buildOptions:_pages[1]];[self buildUpdates:_pages[2]];[self buildGuide:_pages[3]];
     for(NSView *child in body.subviews)child.autoresizingMask=NSViewMinYMargin;
     [self fitPage];
     [self refreshTools];
 }
 - (void)fitPage {
-    CGFloat h=(_page==0?353:_page==1?646:568);
+    CGFloat h=141+NSHeight(_pages[_page].frame);
     NSRect rect=_panel.frame;
     CGFloat delta=h-NSHeight(_panel.contentView.bounds);
     if(fabs(delta)<.1)return;
@@ -43,10 +44,10 @@
 }
 - (void)selectPage:(NSSegmentedControl *)control {
     NSInteger index=control.selectedSegment;
-    if(index<0||index>2)return;
+    if(index<0||index>=(NSInteger)_pages.count)return;
     if(index!=_page)[self cancelProbe];
     _page=index;
-    for(NSInteger i=0;i<3;i++)_pages[i].hidden=(i!=index);
+    for(NSInteger i=0;i<(NSInteger)_pages.count;i++)_pages[i].hidden=(i!=index);
     [self fitPage];
     [_panel makeFirstResponder:nil];
     [self refreshTools];

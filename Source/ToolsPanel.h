@@ -131,6 +131,7 @@
 - (LinkType)panelTransport { return currentTransport(); }
 - (void)refreshTools {
     if(!_panel)return;
+    [self refreshUpdates];
     BOOL active=_phase==Live, ready=(_phase==Idle||active)&&!_waitingMirror,testing=_probe||_media;
     ScreenID actual=motionDisplay();
     ScreenID pad=displays(NO);

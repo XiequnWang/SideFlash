@@ -58,17 +58,18 @@
     showEnglish=YES;[self buildTools];
     assert([_checkButton.title isEqual:@"Test FPS"] && [[self makeMenu] itemWithTitle:@"Turn off high refresh"]);
     assert([[self makeMenu] itemWithTitle:@"Settings…"]);
-    assert(_tabs.segmentCount==3&&_pages.count==3);
+    assert(_tabs.segmentCount==4&&_pages.count==4);
+    assert([_checkUpdates.title isEqual:@"Check for Updates…"]&&!_checkUpdates.enabled);
     assert(_mainSwitch.state==NSControlStateValueOn&&[_mainNote.stringValue containsString:@"HDR"]);
     assert(_positionSwitch.enabled&&[_positionSwitch.toolTip containsString:@"one monitor"]);
     assert(!NSIntersectsRect(_positionSwitch.frame,_scales.frame)&&!NSIntersectsRect(_positionSwitch.frame,_iconSwitch.frame));
     assert([[self soloSteps] containsString:@"USB auto-connect"]&&[[self soloSteps] containsString:@"Keep virtual display"]);
     _displayWarning=YES;[self refreshTools];assert([_mainNote.stringValue containsString:@"System Settings"]);
     _displayWarning=NO;
-    for(int i=2;i>=0;i--){
+    for(int i=3;i>=0;i--){
         _tabs.selectedSegment=i;[self selectPage:_tabs];
-        for(int j=0;j<3;j++)assert(_pages[j].hidden==(i!=j));
-        assert(NSHeight(_panel.contentView.bounds)==(i==0?353:i==1?646:568));
+        for(int j=0;j<4;j++)assert(_pages[j].hidden==(i!=j));
+        assert(NSHeight(_panel.contentView.bounds)==(i==0?353:i==1?646:i==2?437:568));
         assert(NSContainsRect(_panel.contentView.bounds,_pages[i].frame));
     }
     assert(_iconSwitch.state==NSControlStateValueOn&&_actionsButton.hidden);

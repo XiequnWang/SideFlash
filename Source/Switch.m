@@ -10,10 +10,20 @@
 #include "RoutePolicy.h"
 #include "MainDisplay.h"
 #include "SettingsWindow.h"
+#import <Sparkle/Sparkle.h>
 
 typedef NS_ENUM(NSInteger, Mode) { Off=0, Standard, Connect, Disconnect, ConnectWiFi, DisconnectWiFi };
 typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
-@interface PadSwitch : NSObject<NSApplicationDelegate,NSWindowDelegate> {
+@interface PadSwitch : NSObject<NSApplicationDelegate,NSWindowDelegate,SPUUpdaterDelegate,SPUStandardUserDriverDelegate> {
+    SPUStandardUpdaterController *_updates;
+    NSButton *_checkUpdates;
+    NSSwitch *_dailySwitch,*_installSwitch;
+    NSTextField *_updateStatus,*_installNote;
+    NSString *_newVersion;
+    void (^_pendingUpdate)(void);
+    NSTimer *_updateWait;
+    BOOL _automaticInstall,_updateRestart,_updateCheckFailed;
+    ScreenID _stableDesktop;
     BOOL _ignoreMain,_displayWarning,_awaitingQuit;
     MainDisplayState *_baseline,*_settled;
     DisplayFix _tried;
@@ -88,6 +98,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (void)drawState;
 - (void)stopGlyphMotion;
 - (void)stopThen:(Mode)next;
+- (void)checkUpdates:(id)sender;
+- (void)refreshUpdates;
+- (void)buildUpdates:(NSView *)view;
+- (BOOL)canRestartForUpdate;
 @property(strong) NSStatusItem *item;
 @property(strong) NSTask *worker;
 @property(strong) NSFileHandle *control;
@@ -97,6 +111,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 @property(copy) NSString *issue;
 @end
 @implementation PadSwitch
+#include "Updates.h"
 #include "DisplayProtection.h"
 #include "ToolsPanel.h"
 #include "Handoff.h"
@@ -122,6 +137,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     (void)currentTransport();
     if([NSUserDefaults.standardUserDefaults boolForKey:@"PanelShortcut"])[self registerPanelKey];
     [self setupAuto];
+    [self setupUpdates];
     // Optional explicit launch action for scripts. Ordinary launches and
     // wake events never attempt a wireless connection.
     if([NSProcessInfo.processInfo.arguments containsObject:@"--enable-high-refresh"]){
@@ -129,7 +145,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     }
     if([NSBundle.mainBundle.bundleIdentifier isEqual:@"local.sidecar.refreshswitch"] && ![prefs boolForKey:@"DidShowQuickStart"]){
         if(![prefs stringForKey:@"PairedSidecarID"].length){
-            _page=2;
+            _page=3;
             dispatch_async(dispatch_get_main_queue(),^{[self showTools:nil];});
         }
         [prefs setBool:YES forKey:@"DidShowQuickStart"];
@@ -336,6 +352,13 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     [menu addItem:NSMenuItem.separatorItem];
     NSMenuItem *tools=[menu addItemWithTitle:L(@"设置…",@"Settings…") action:@selector(showTools:) keyEquivalent:@","];
     tools.target=self;
+    if(_updates){
+        NSString *title=_newVersion? [NSString stringWithFormat:L(@"查看更新 · %@",@"View update · %@"),_newVersion]:
+            L(@"检查更新…",@"Check for Updates…");
+        NSMenuItem *update=[menu addItemWithTitle:title action:@selector(checkUpdates:) keyEquivalent:@""];
+        update.target=self;update.enabled=_updates.updater.canCheckForUpdates&&!_pendingUpdate;
+        if(_pendingUpdate)update.title=L(@"更新待安装",@"Update pending");
+    }
     NSMenuItem *quit=[menu addItemWithTitle:L(@"退出",@"Quit") action:@selector(terminate:) keyEquivalent:@"q"];
     quit.target=NSApp;
     quit.toolTip=_tryingPrimary?L(@"退出会关闭唯一的虚拟主屏。请先接回显示器。",@"Quitting releases the only display. Reconnect a monitor first."):L(@"退出 SideFlash，停止自动连接。",@"Quit and stop automatic connections.");
@@ -462,7 +485,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 }
 - (void)launch:(Mode)mode { [self launch:mode continuing:NO]; }
 - (void)launch:(Mode)mode continuing:(BOOL)continuation {
-    if(_phase!=Idle||_worker||_quitting)return;
+    if(_phase!=Idle||_worker||_quitting||_updateRestart)return;
     [self forgetPrimary];
     if(soleDisplay()&&mode!=Connect){[self cancelProtection];[self drawState];return;}
     BOOL primaryRequest=mode==Connect&&!displays(NO)&&!otherDesktop(0);
@@ -546,6 +569,14 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     [_control closeFile];_control=nil;
 }
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)app {
+    if(_updateRestart){
+        _updateRestart=NO;
+        if(![self canRestartForUpdate])return NSTerminateCancel;
+        if(_plan.cable&&_plan.paused){
+            [NSUserDefaults.standardUserDefaults setObject:@[@(_plan.cable),NSDate.date] forKey:@"PauseDuringUpdate"];
+        }
+    }
+    [self clearPendingUpdate];
     [self stopGlyphMotion];
     _quitting=YES;[self forgetChange];[_linkTimer invalidate];[_fallback invalidate];[self cancelProbe];
     if(_hotkey)UnregisterEventHotKey(_hotkey);

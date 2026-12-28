@@ -4,6 +4,12 @@
 
 可单独运行 `sh Tests/run.sh --windows` 验证设置窗口。程序会在本机短暂显示测试菜单、设置窗口和单屏帮助。运行时请保持鼠标在同一屏幕，等窗口自动关闭。检查首次打开、关闭重开、最小化还原、跨屏召回、键盘焦点和关闭取消。
 
+## 自动更新测试
+
+首次构建或测试会下载 Sparkle 2.11.1，并在解压前校验 SHA-256。运行 `python3 -B Tests/update-cycle.py` 可在本机测试完整更新流程。测试使用临时应用、独立标识、一次性签名密钥和仅监听本机的服务，无需正式密钥。正常升级会模拟随航占用，确认延后重启。其余测试会修改清单、修改安装包或提供相同构建号，确认保留原版。
+
+分发自己的版本时，请更换应用标识、更新地址、签名公钥、签名账户和发布仓库地址，避免收到上游版本。参阅[打包和签名流程](../CONTRIBUTING.md#maintaining-updates)。
+
 ## 屏幕能力
 
 只用当前唯一已连接设备的机型字段，在内存中匹配已知型号。不要根据用户命名、虚拟屏模式、分辨率或串流计数推断面板刷新率。可对照 [DeviceKit 的型号表](https://github.com/devicekit/DeviceKit/blob/master/Source/Device.generated.swift) 核对产品代际，再用 Apple 的显示屏规格核对 ProMotion，例如 [12.9 英寸 iPad Pro 第五代](https://support.apple.com/zh-cn/111896) 和 [11 英寸 iPad Pro M4](https://support.apple.com/en-ie/119892)。高刷从 [2017 年的新款 iPad Pro](https://www.apple.com/newsroom/2017/06/ipad-pro-10-5-and-12-9-inch-models-introduces-worlds-most-advanced-display-breakthrough-performance/) 引入。更新 Source/PanelSupport.h 时请覆盖新旧 Pro、普通 iPad、Air、mini、未知型号和缺失字段。未经确认的机型保持未知。

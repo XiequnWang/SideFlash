@@ -17,6 +17,18 @@ The **double arrows** indicate that Sidecar is mirroring a 120 Hz virtual displa
 
 Actual display FPS can vary even with [ProMotion](https://www.apple.com/newsroom/2017/06/ipad-pro-10-5-and-12-9-inch-models-introduces-worlds-most-advanced-display-breakthrough-performance/). SideFlash checks the connected model locally. The menu and settings flag known 60 Hz panels or unknown models. Both can use the virtual display and iPad-only mode. Test over USB to read receiver statistics.
 
+## Updates
+
+Install the DMG manually once if you have 1.15 or earlier. Run SideFlash from a writable folder such as Applications and eject the disk image.
+
+<img src="Updates.en.png" width="430" alt="Updates with daily checks on and automatic installation off">
+
+- Open **Check for Updates…** from the menu bar to see release notes, install, skip a version or ask for a reminder. If you hide the icon, reopen SideFlash and select **Updates**.
+- **Check daily for updates** is on by default while the app runs. Turning it off also turns off automatic downloads. Manual checks still work.
+- **Install updates automatically** is off by default. When enabled, Sparkle downloads and verifies updates in the background. A restart waits for an unlocked, stable Mac desktop with no active Sidecar session. If you see **Waiting to install**, reconnect a monitor first in iPad-only mode, then disconnect Sidecar. Turning high refresh off alone leaves native Sidecar connected.
+- A prepared update may also install on normal quit, even if automatic installation has since been turned off. Reconnect a monitor before quitting in iPad-only mode. macOS may request authorization if the app is in a protected location.
+- SideFlash verifies the signed [feed](https://xiequnwang.github.io/SideFlash/appcast.xml) and DMG. If verification fails, keep the existing version. Retry later or check [official releases](https://github.com/XiequnWang/SideFlash/releases). These signatures are separate from Apple notarization.
+
 ## Options
 
 - USB auto-connect runs on app launch, cable attachment and wake after unlock. It remembers one matched iPad. Launch at login is optional.

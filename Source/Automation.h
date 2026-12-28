@@ -174,6 +174,14 @@
     _followCable=![NSUserDefaults.standardUserDefaults boolForKey:@"DisableCableHandoff"];
     _plan.cable=soleUSBPad();
     setAutomatic(&_plan,![NSUserDefaults.standardUserDefaults boolForKey:@"DisableUSBAutoJoin"]);
+    // An in-app restart must not undo a manual USB disconnect.
+    NSArray *resume=[NSUserDefaults.standardUserDefaults arrayForKey:@"PauseDuringUpdate"];
+    if(resume){
+        if(resume.count==2&&[resume[0] isKindOfClass:NSNumber.class]&&[resume[1] isKindOfClass:NSDate.class]&&
+           _plan.cable&&_plan.cable==[resume[0] unsignedLongLongValue]&&fabs([resume[1] timeIntervalSinceNow])<120)
+            pauseConnection(&_plan);
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"PauseDuringUpdate"];
+    }
     [self drawState];
     [self scheduleAuto:.45];
 }

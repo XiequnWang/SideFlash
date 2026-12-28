@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg"><strong>Download v1.15 DMG · Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16/SideFlash-1.16-arm64.dmg"><strong>Download v1.16 DMG · Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
@@ -18,7 +18,7 @@ SideFlash is a free, open-source menu bar app for macOS. It creates a 120 Hz vir
 
 No iPad app, subscription or third-party display driver is required.
 
-**[New in 1.15](https://github.com/XiequnWang/SideFlash/releases/tag/v1.15)** · Keep your iPad on the same side when reconnecting. SideFlash also checks the main display’s HDR setting earlier to reduce flashes during USB connections.
+**[New in 1.16](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16)** · Check for updates in the menu bar. Optional automatic installation waits for Sidecar to disconnect and a separate display to be active before restarting SideFlash.
 
 <p align="center">
   <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad receiver">
@@ -29,17 +29,17 @@ No iPad app, subscription or third-party display driver is required.
 
 ## Get SideFlash
 
-**[Download SideFlash 1.15 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
+**[Download SideFlash 1.16 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.16/SideFlash-1.16-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
 
-1. Double-click `SideFlash-1.15-arm64.dmg` and drag **SideFlash** into **Applications**.
+1. Double-click `SideFlash-1.16-arm64.dmg` and drag **SideFlash** into **Applications**.
 2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
 3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
 
-**Updating?** If the iPad is your only display, reconnect a monitor first. Quit SideFlash, replace the copy in Applications and reopen it. Your existing settings carry over.
+**Coming from 1.15 or earlier?** Install this DMG once. If the iPad is your only display, reconnect a monitor first. Quit SideFlash, replace the copy in Applications and reopen it. Your settings carry over. Future releases are available from **Check for Updates…** in the menu bar.
 
 ### If macOS blocks the first launch
 
-This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.15).
+This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16).
 
 1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
 2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
@@ -52,18 +52,18 @@ Missing the button? Try opening SideFlash from Applications again, then return t
 <details>
 <summary>Optional · Verify the download or build from source</summary>
 
-Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.15/SideFlash-1.15-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.15-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.16/SideFlash-1.16-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.16-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
 
-[Download v1.15 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.15.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
+[Download v1.16 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
 
 1. If needed, run `xcode-select --install` in Terminal and finish the installation.
 2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
-3. Run `sh Source/make.sh`. Move the generated `SideFlash.app` to Applications and open it. Look for the iPad icon in the menu bar.
+3. Run `sh Source/make.sh`. Move the generated `SideFlash.app` to Applications and open it. Look for the iPad icon in the menu bar. The first build downloads [Sparkle](https://sparkle-project.org/) from GitHub and checks its pinned SHA-256 digest.
 
 If you prefer Git, you can clone and build the release directly.
 
 ```sh
-git clone --depth 1 --branch v1.15 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
@@ -94,6 +94,7 @@ Keep a monitor attached. Confirm [Apple Sidecar](https://support.apple.com/en-us
 | Menu bar icon | Turn off **Show in menu bar** in Settings. Reopen SideFlash from Finder for settings and the **•••** menu. |
 | Sync iPad position | With one monitor and one iPad, keep native Sidecar and high refresh aligned even at different display scales. Off by default. |
 | Keep main display settings | Check HDR before mirroring and try to restore the same monitor’s resolution, refresh rate, HDR and color profile after switching. |
+| [Updates](docs/Guide.md#updates) | Daily checks are on by default. Automatic installation is off. Change either option in **Settings → Updates**. |
 | FPS and round trip | Run a moving test for about 20 seconds from **Settings → FPS**. Round trip covers the video link. It does not measure keypress-to-screen delay. |
 
 ### Does your iPad switch sides when it reconnects?
@@ -134,6 +135,7 @@ These are short tests on one Mac mini. The previous 60 Hz startup path measured 
 - The build targets macOS 14 or later. Testing so far covers one Apple silicon Mac mini on macOS 27.3 and one iPad Pro. Other hardware and system versions need testing.
 - SideFlash uses private macOS interfaces, including SidecarCore and virtual display APIs. An OS update can break connections or measurements. Use one iPad at a time.
 - Settings, pairing identifiers and display layout stay on the Mac. Only a manual test reads video statistics and, over USB, the iPad log stream. SideFlash filters counters in memory and never saves or uploads raw logs. There is no telemetry.
+- Update checks contact [GitHub Pages](https://xiequnwang.github.io/SideFlash/appcast.xml) over HTTPS. GitHub can see normal request data such as the IP address and app version. Sparkle system profiling is disabled. SideFlash verifies signatures on both the feed and the downloaded DMG.
 
 ## Contribute
 

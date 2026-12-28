@@ -8,6 +8,7 @@ xcuserdata/
 *.zip
 build/
 dist/
+__pycache__/
 
 # Local signing material, preferences and diagnostic output
 .env
