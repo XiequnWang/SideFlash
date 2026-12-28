@@ -73,6 +73,8 @@ macOS can remember different HDR settings for different display combinations. In
 
 **Keep main display settings** is on by default. The app takes an in-memory snapshot before it connects or disconnects Sidecar or changes the high refresh layout. After two stable readings on the same independent main display, it tries to restore the exact supported resolution, scaling and refresh rate, followed by HDR and the chosen color profile. It checks the result after each attempt. It never adjusts Night Shift or brightness.
 
+If the check times out or a setting fails to restore, SideFlash stops making changes. An orange message appears only if two consecutive readings confirm the same difference on the same display. It lists the affected settings. The list shrinks as they recover and disappears when all match. Reopening Settings also refreshes the result.
+
 When starting a new connection, SideFlash also checks the brief native Sidecar stage before creating its virtual display. If only HDR changed on the same monitor, it can correct that preset before mirroring. The first correction may cause a brief flash.
 
 Checks stop on lock, sleep, a different monitor, mirroring of the main display or changes to unrelated displays. The app skips writes while System Settings is in front or iPad is the only screen. It does not enforce settings between transitions. HDR relies on private CoreDisplay interfaces. macOS may remember restored settings. Check Displays if a setting could not be restored. Monitors may still briefly flash during signal changes.

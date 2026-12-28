@@ -122,12 +122,15 @@
     [_panel makeKeyAndOrderFront:nil];
     [_panel orderFrontRegardless];
     if(_panel.attachedSheet)[_panel.attachedSheet makeKeyWindow];
+    [self recheckDisplayNotice];
     if(!first)[self refreshTools];
 }
 - (void)windowWillClose:(NSNotification *)note {
     if(note.object==_panel){[self cancelToolsRequest];[self cancelProbe];}
 }
-- (void)windowDidBecomeKey:(NSNotification *)note {if(note.object==_panel)[self refreshTools];}
+- (void)windowDidBecomeKey:(NSNotification *)note {
+    if(note.object==_panel){[self recheckDisplayNotice];[self refreshTools];}
+}
 - (LinkType)panelTransport { return currentTransport(); }
 - (void)refreshTools {
     if(!_panel)return;
@@ -213,9 +216,10 @@
     _mainSwitch.enabled=ready&&!solo;
     _positionSwitch.state=[NSUserDefaults.standardUserDefaults boolForKey:@"SyncSidecarPosition"]?NSControlStateValueOn:NSControlStateValueOff;
     _positionSwitch.enabled=ready&&!solo&&!_tryingPrimary;
-    _mainNote.textColor=_displayWarning?NSColor.systemOrangeColor:NSColor.secondaryLabelColor;
+    _mainNote.textColor=_displayWarning&&!solo?NSColor.systemOrangeColor:NSColor.secondaryLabelColor;
     _mainNote.stringValue=solo?L(@"单屏时暂停保护。",@"Paused while iPad is the only display."):
-        _displayWarning?L(@"主屏设置有变化。请在「系统设置 → 显示器」中确认。",@"Check the main display in System Settings → Displays. Some settings changed."):
+        _displayWarning?displayNotice(_displayWarning):
+        _reviewBefore?L(@"正在复核主屏设置…",@"Rechecking main display settings…"):
         L(@"切换后尝试恢复主屏的 HDR、分辨率、刷新率和色彩描述文件。",@"Try to restore HDR, resolution, refresh rate and color profile when Sidecar connects or disconnects.");
     _soloSwitch.state=_allowSolo?NSControlStateValueOn:NSControlStateValueOff;
     _soloSwitch.enabled=ready&&!solo&&!_tryingPrimary&&(_allowSolo||_plan.enabled);

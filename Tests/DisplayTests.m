@@ -24,12 +24,14 @@ static FakeDisplay *sample(BOOL attached){
 }
 @interface SimulatedSwitch:PadSwitch
 @property(strong) FakeDisplay *reading;
-@property BOOL editing;
+@property BOOL editing,useTimer;
 @end
 @implementation SimulatedSwitch
 - (MainDisplayState *)readMainDisplay {return self.reading;}
 - (BOOL)adjustingDisplays {return self.editing;}
-- (void)checkAfter:(double)delay {} // manually advance each sample
+- (void)checkAfter:(double)delay {
+    if(self.useTimer)[super checkAfter:delay]; // otherwise advance each sample manually
+}
 - (void)pair:(FakeDisplay *)now {
     self.reading=now;[self verifyDisplay];[self verifyDisplay];
 }
@@ -63,8 +65,11 @@ static FakeDisplay *sample(BOOL attached){
     [self pair:sample(YES)];assert(!_baseline&&!_displayWarning);
     first=[self begin];first.hdr=@NO;
     [self pair:sample(YES)];assert([first.writes isEqual:@[@(FixHDR)]]);
-    [self pair:sample(YES)];assert(first.writes.count==1&&_displayWarning&&!_baseline);
-    first=[self begin];first.denied=YES;[self pair:changed];assert(_displayWarning&&!_baseline);
+    [self pair:sample(YES)];assert(first.writes.count==1&&!_displayWarning&&!_baseline&&_reviewBefore);
+    [self verifyDisplay];assert(_displayWarning==FieldHDR&&first.writes.count==1);
+    self.reading=changed;[self verifyDisplay];assert(!_displayWarning&&!_reviewBefore);
+    first=[self begin];first.denied=YES;[self pair:changed];assert(!_displayWarning&&!_baseline&&_reviewBefore);
+    [self verifyDisplay];assert(_displayWarning==FieldHDR&&first.writes.count==1);
     first=[self begin];
     changed.mode=@[@1920,@1080,@1920,@1080,@60];
     changed.custom=[NSURL fileURLWithPath:@"/custom.icc"];[self pair:changed];
@@ -102,5 +107,67 @@ static FakeDisplay *sample(BOOL attached){
     _tryingPrimary=YES;[self protectChange:NO];assert(!_baseline);
     puts("PASS snapshot chaining, attach/detach, stable HDR on/off, HiDPI, profiles, single attempt and cancellation");
 }
+- (void)testNotices {
+    FakeDisplay *first=[self begin];_deadline=0;
+    [self pair:sample(YES)];assert(!_displayWarning&&!_reviewBefore&&!first.writes.count);
+    first=[self begin];_deadline=0;
+    FakeDisplay *changed=sample(YES);changed.hdr=@NO;
+    self.reading=changed;[self verifyDisplay];
+    assert(!_baseline&&!_displayWarning&&_reviewBefore);
+    self.reading=sample(YES);[self verifyDisplay];
+    assert(!_reviewBefore&&!_displayWarning&&!first.writes.count);
+    first=[self begin];[self pair:changed];assert(first.writes.count==1);
+    _deadline=0;self.reading=sample(YES);[self verifyDisplay];
+    assert(!_reviewBefore&&!_displayWarning&&first.writes.count==1);
+    for(int i=0;i<10;i++){
+        first=[self begin];_deadline=0;
+        self.reading=changed;[self verifyDisplay];assert(_reviewBefore&&!_displayWarning);
+        FakeDisplay *next=sample(YES);next.hdr=@NO;self.reading=next;
+        switch(i){
+            case 0:self.reading=nil;break;
+            case 1:next.uuid=@"different";break;
+            case 2:next.sidecar=NSSet.set;break;
+            case 3:next.hdr=nil;break;
+            case 4:_locked=YES;break;
+            case 5:_plan.asleep=true;break;
+            case 6:_ignoreMain=YES;break;
+            case 7:self.editing=YES;break;
+            case 8:_soloActive=YES;break;
+            case 9:[self cancelProtection];break;
+        }
+        [self verifyDisplay];assert(!_reviewBefore&&!_displayWarning&&!first.writes.count);
+        self.editing=NO;_locked=_ignoreMain=_soloActive=NO;_plan.asleep=false;
+    }
+    puts("PASS timeout, transient differences, late success, unreadable and cancelled checks stay quiet");
+    first=[self begin];_deadline=0;
+    changed.mode=@[@1600,@900,@3200,@1800,@60];
+    changed.custom=[NSURL fileURLWithPath:@"/custom.icc"];
+    [self pair:changed];
+    assert(_displayWarning==(FieldResolution|FieldScaling|FieldRefresh|FieldHDR|FieldProfile));
+    FakeDisplay *partial=sample(YES);partial.mode=@[@1920,@1080,@3840,@2160,@60];partial.hdr=@NO;
+    self.reading=partial;[self verifyDisplay];assert(_displayWarning==(FieldHDR|FieldRefresh));
+    self.reading=sample(YES);self.reading.mode=@[@1920,@1080,@3840,@2160,@60];
+    self.reading.custom=changed.custom;[self verifyDisplay];assert(_displayWarning==FieldRefresh);
+    self.reading=sample(YES);self.reading.mode=@[@1920,@1080,@3840,@2160,@0];
+    [self verifyDisplay];assert(!_displayWarning&&!first.writes.count&&!_reviewBefore);
+    first=[self begin];_deadline=0;self.reading=changed;[self verifyDisplay];
+    self.reading=sample(YES);self.reading.mode=@[@1920,@1080,@3840,@2160,@90];[self verifyDisplay];
+    assert(!_displayWarning&&!first.writes.count&&!_reviewBefore);
+    puts("PASS stable per-setting warnings shrink on recovery, ignore new edits and unknown rates");
+    self.useTimer=YES;first=[self begin];_deadline=0;self.reading=changed;
+    [self verifyDisplay];assert(!_baseline&&_displayTimer);
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.9]];
+    assert(_displayWarning&&_displayTimer);
+    self.reading=sample(YES);
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.6]];
+    assert(!_displayWarning&&!_displayTimer&&!_reviewBefore&&!first.writes.count);
+    self.useTimer=NO;first=[self begin];_deadline=0;[self pair:changed];
+    for(int i=0;i<3;i++)[self verifyDisplay];
+    assert(!_reviewChecks&&_displayWarning&&!_displayTimer);self.useTimer=YES;
+    self.reading=sample(YES);[self recheckDisplayNotice];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.3]];
+    assert(!_displayWarning&&!_displayTimer&&!_reviewBefore&&!first.writes.count);
+    puts("PASS read-only timers clear restored settings automatically and on reopening");
+}
 @end
-int main(void){@autoreleasepool{[[SimulatedSwitch new] test];}}
+int main(void){@autoreleasepool{[[SimulatedSwitch new] test];[[SimulatedSwitch new] testNotices];}}

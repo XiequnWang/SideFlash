@@ -11,6 +11,7 @@
 #include "MainDisplay.h"
 #include "SettingsWindow.h"
 #import <Sparkle/Sparkle.h>
+#include "DisplayNotice.h"
 
 typedef NS_ENUM(NSInteger, Mode) { Off=0, Standard, Connect, Disconnect, ConnectWiFi, DisconnectWiFi };
 typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
@@ -24,7 +25,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSTimer *_updateWait;
     BOOL _automaticInstall,_updateRestart,_updateCheckFailed;
     ScreenID _stableDesktop;
-    BOOL _ignoreMain,_displayWarning,_awaitingQuit;
+    BOOL _ignoreMain,_awaitingQuit;
+    DisplayFields _displayWarning;
+    MainDisplayState *_reviewBefore,*_reviewLast;
+    NSUInteger _reviewChecks;
     MainDisplayState *_baseline,*_settled;
     DisplayFix _tried;
     double _deadline;

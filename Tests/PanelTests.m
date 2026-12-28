@@ -64,8 +64,19 @@
     assert(_positionSwitch.enabled&&[_positionSwitch.toolTip containsString:@"one monitor"]);
     assert(!NSIntersectsRect(_positionSwitch.frame,_scales.frame)&&!NSIntersectsRect(_positionSwitch.frame,_iconSwitch.frame));
     assert([[self soloSteps] containsString:@"USB auto-connect"]&&[[self soloSteps] containsString:@"Keep virtual display"]);
-    _displayWarning=YES;[self refreshTools];assert([_mainNote.stringValue containsString:@"System Settings"]);
-    _displayWarning=NO;
+    _reviewBefore=[MainDisplayState new];[self refreshTools];
+    assert([_mainNote.stringValue containsString:@"Rechecking"]&&[_mainNote.textColor isEqual:NSColor.secondaryLabelColor]);
+    _displayWarning=FieldHDR|FieldRefresh;[self refreshTools];
+    assert([_mainNote.stringValue containsString:@"refresh rate, HDR"]&&[_mainNote.stringValue containsString:@"System Settings"]);
+    assert(![_mainNote.stringValue containsString:@"resolution"]&&[_mainNote.textColor isEqual:NSColor.systemOrangeColor]);
+    _displayWarning=FieldHDR|FieldResolution|FieldScaling|FieldProfile|FieldRefresh;
+    [self refreshTools];assert([_mainNote sizeThatFits:NSMakeSize(NSWidth(_mainNote.frame),1000)].height<=NSHeight(_mainNote.frame));
+    showEnglish=NO;[self refreshTools];
+    assert([_mainNote.stringValue containsString:@"分辨率、缩放、刷新率、HDR、色彩描述文件"]);
+    assert([_mainNote sizeThatFits:NSMakeSize(NSWidth(_mainNote.frame),1000)].height<=NSHeight(_mainNote.frame));
+    showEnglish=YES;[self finishProtection];
+    assert([_mainNote.textColor isEqual:NSColor.secondaryLabelColor]&&![_mainNote.stringValue containsString:@"System Settings"]);
+    puts("PASS bilingual display warnings, full field list fits and normal hint returns");
     for(int i=3;i>=0;i--){
         _tabs.selectedSegment=i;[self selectPage:_tabs];
         for(int j=0;j<4;j++)assert(_pages[j].hidden==(i!=j));

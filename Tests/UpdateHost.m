@@ -17,7 +17,7 @@ static void record(NSString *message){
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
     NSString *version=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"];
     record([@"launch " stringByAppendingString:version]);
-    if([version isEqual:@"19"]){[NSApp terminate:nil];return;}
+    if([[NSBundle.mainBundle objectForInfoDictionaryKey:@"SideFlashTestUpdated"] boolValue]){[NSApp terminate:nil];return;}
     self.simulatedBusy=YES;
     [self setupUpdates];
     record(_updates.updater.automaticallyDownloadsUpdates?@"automatic":@"disabled");

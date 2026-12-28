@@ -98,7 +98,7 @@
     [self forgetPrimary];
     [self cancelProbe];
     if(_waitingMirror)[self stopThen:Off];else [self forgetChange];
-    sleepNow(&_plan);[self endProtection:NO];
+    sleepNow(&_plan);[self finishProtection];
     [self drawState];
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(wakeSettled) object:nil];
 }
@@ -111,7 +111,7 @@
     [self drawState];[self scheduleAuto:3.5];
 }
 - (void)wakeSettled { _plan.wakeWindow=false; }
-- (void)locked:(NSNotification*)n { _locked=YES;_handoverCable=0;[self forgetPrimary];[self endProtection:NO];[self cancelProbe];if(_waitingMirror)[self stopThen:Off];else [self forgetChange];[self drawState]; }
+- (void)locked:(NSNotification*)n { _locked=YES;_handoverCable=0;[self forgetPrimary];[self finishProtection];[self cancelProbe];if(_waitingMirror)[self stopThen:Off];else [self forgetChange];[self drawState]; }
 - (void)unlocked:(NSNotification*)n {
     _locked=NO;[self watchTransport];[self usbUpdated];[self drawState];[self scheduleAuto:1.5];
 }
@@ -143,6 +143,7 @@
     [self stopThen:Off];
 }
 - (void)screensChanged:(NSNotification *)n {
+    [self recheckDisplayNotice];
     if(_lastDisplay && _lastDisplay!=motionDisplay()){
         _seconds=0;_metrics=(LinkResult){0};_sampleLink=LinkUnknown;_probeIssue=nil;[self cancelProbe];
     }

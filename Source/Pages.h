@@ -47,6 +47,7 @@
     if(index<0||index>=(NSInteger)_pages.count)return;
     if(index!=_page)[self cancelProbe];
     _page=index;
+    if(index==1)[self recheckDisplayNotice];
     for(NSInteger i=0;i<(NSInteger)_pages.count;i++)_pages[i].hidden=(i!=index);
     [self fitPage];
     [_panel makeFirstResponder:nil];
