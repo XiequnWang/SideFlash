@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
---><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><title>SideFlash</title><sparkle:bundleIdentifier>local.sidecar.refreshswitch</sparkle:bundleIdentifier><item><title>SideFlash 1.16.4</title><link>https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4</link><pubDate>Mon, 28 Dec 2026 06:15:02 GMT</pubDate><description>&lt;p&gt;&lt;b&gt;SideFlash 1.16.4&lt;/b&gt;&lt;/p&gt;
-&lt;p&gt;With a separate main display, turn off &lt;b&gt;Switch between USB and Wi-Fi&lt;/b&gt; to end Sidecar when you unplug your paired iPad. To reconnect without the cable, choose &lt;b&gt;Connect iPad · Wi-Fi&lt;/b&gt;. USB auto-connect stays independent.&lt;/p&gt;
-&lt;p&gt;有独立主屏时，关闭「自动切换 USB 和 Wi-Fi」后，拔掉已配对 iPad 的 USB 线即可断开随航。需要无线连接时，从菜单选择「连接 iPad · Wi-Fi」。「USB 自动连接」仍可单独设置。&lt;/p&gt;
-</description><sparkle:version>23</sparkle:version><sparkle:shortVersionString>1.16.4</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements><enclosure url="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg" type="application/octet-stream" length="2624728" sparkle:edSignature="3TpxObN/DE6nf5lDPZWODYNhiE16X3jhyjwY3GV9oKtpH/ewyeHo9RNDjo9Wf//ogSOn8bdZ7YIIGreZS5AICg=="></enclosure></item></channel></rss><!-- sparkle-signatures:
-edSignature: baAGC6yD2URgVGDguy7PYM9uLeTpae3Z6JzgV8Zl5HzJqun/vGGPlq9RgvpjptiOSnGs/BRNv5EG/2yOxKHFCQ==
-length: 1788
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><title>SideFlash</title><sparkle:bundleIdentifier>local.sidecar.refreshswitch</sparkle:bundleIdentifier><item><title>SideFlash 1.16.5</title><link>https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.5</link><pubDate>Tue, 29 Dec 2026 07:05:10 GMT</pubDate><description>&lt;p&gt;&lt;b&gt;SideFlash 1.16.5&lt;/b&gt;&lt;/p&gt;
+&lt;p&gt;One arrow shows native Sidecar, two show high refresh. A slash means offline and a lock means waiting for iPad unlock. USB auto-connect keeps working while the menu is open.&lt;/p&gt;
+&lt;p&gt;In Settings, turn on &lt;b&gt;Disconnect when iPad locks&lt;/b&gt; to end wired high refresh when you lock the iPad. This option is off by default and requires a separate monitor. Enable USB auto-connect to reconnect on unlock.&lt;/p&gt;
+&lt;p&gt;单箭头表示原生随航，双箭头表示高刷。斜杠表示未连接，小锁表示等待解锁。打开菜单时，USB 自动连接也会继续运行。&lt;/p&gt;
+&lt;p&gt;设置首页新增「&lt;b&gt;iPad 锁屏时断开随航&lt;/b&gt;」，默认关闭。有独立主屏且正在使用 USB 高刷时，锁屏会断开随航。配合「USB 自动连接」，解锁后自动恢复。&lt;/p&gt;
+</description><sparkle:version>24</sparkle:version><sparkle:shortVersionString>1.16.5</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements><enclosure url="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg" type="application/octet-stream" length="2635439" sparkle:edSignature="K4u5uRD6QR19DZGLdSBXRFx1/gLnvZZnFS5x/HffDN1No3oESCWnNy5J1wym03OqRsDZdaTMAakYXVDN7QXUBQ=="></enclosure></item></channel></rss><!-- sparkle-signatures:
+edSignature: 0RFCcgiYptxpaFCiO4Zg7r6NvnfN1tTDE0K9IOJdemGOI3KHPWRkXycvZyRJLAacQHWV9dnC7CS85Ff9D2keAg==
+length: 2120
 -->
