@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg"><strong>下载 v1.16.5 · Apple 芯片 Mac</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg"><strong>下载 v1.16.6 · Apple 芯片 Mac</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">版本记录</a> ·
   <a href="docs/Guide.zh-Hans.md">使用指南</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">反馈问题</a>
@@ -16,7 +16,7 @@
 
 SideFlash 是一款免费开源的 Mac 菜单栏应用。它在 Mac 上创建一块 120 Hz 虚拟屏，再通过[苹果随航](https://support.apple.com/zh-cn/102597)镜像到 iPad。主屏可以继续用自己的刷新率，iPad 上不用装任何软件。
 
-**[1.16.5 更新](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.5)** · 现在看一眼菜单栏就能分清原生随航、高刷和等待解锁。你还可以让 iPad 锁屏时自动断开随航，解锁后再连回来。
+**[1.16.6 更新](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.6)** · 菜单栏里的断链表示 iPad 未连接，小锁表示等待解锁。单箭头是原生随航，双箭头是高刷。
 
 <p align="center">
   <img src="docs/FPS.zh.png" width="46%" alt="USB 测试显示 iPad 接收端帧率">
@@ -25,21 +25,21 @@ SideFlash 是一款免费开源的 Mac 菜单栏应用。它在 Mac 上创建一
 
 ## 安装
 
-适用于搭载 **Apple 芯片、运行 macOS 14 或更高版本**的 Mac。[下载 DMG](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg)，双击打开，把 SideFlash 拖到「应用程序」后启动。菜单栏里会出现一个 iPad 图标。
+适用于搭载 **Apple 芯片、运行 macOS 14 或更高版本**的 Mac。[下载 DMG](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg)，双击打开，把 SideFlash 拖到「应用程序」后启动。菜单栏里会出现一个 iPad 图标。
 
-**首次打开**　SideFlash 使用本地签名，尚未经过苹果公证。如果 macOS 提示无法验证开发者，确认安装包来自[项目发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.5)且你信任这个版本后，关掉提示，前往「系统设置 → 隐私与安全性」，找到 SideFlash，点「仍要打开」。[苹果对不同安全提示的说明](https://support.apple.com/zh-cn/102445)
+**首次打开**　SideFlash 使用本地签名，尚未经过苹果公证。如果 macOS 提示无法验证开发者，确认安装包来自[项目发布页](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.6)且你信任这个版本后，关掉提示，前往「系统设置 → 隐私与安全性」，找到 SideFlash，点「仍要打开」。[苹果对不同安全提示的说明](https://support.apple.com/zh-cn/102445)
 
 **更新**　从 1.16 开始，可以直接在菜单栏点「检查更新…」。如果只用 iPad 当屏幕，先接回显示器再重启应用。更早的版本安装一次新版 DMG，就能使用自动更新。
 
 <details>
 <summary>校验下载文件或自行编译</summary>
 
-把 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg.sha256) 和 DMG 放在同一目录，在终端进入该目录，运行 `shasum -a 256 -c SideFlash-1.16.5-arm64.dmg.sha256`。
+把 [SHA-256 校验文件](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg.sha256) 和 DMG 放在同一目录，在终端进入该目录，运行 `shasum -a 256 -c SideFlash-1.16.6-arm64.dmg.sha256`。
 
 如果想自行编译，安装 Xcode 命令行工具后运行以下命令。
 
 ```sh
-git clone --depth 1 --branch v1.16.5 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16.6 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```

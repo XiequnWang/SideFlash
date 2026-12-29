@@ -29,19 +29,23 @@ static NSImage *statusImage(StatusGlyph glyph,NSUInteger frame) {
         CGContextSetBlendMode(c,kCGBlendModeClear);
         roundedInk(c,1.5,3,17,12,1.7);
         CGContextSetBlendMode(c,kCGBlendModeNormal);
-        if(glyph!=GlyphOff)roundedInk(c,6.75,4,6.5,1.15,.575);
+        roundedInk(c,6.75,4,6.5,1.15,.575);
         if(glyph==GlyphOff){
-            // Break the bezel on either side of the slash at menu-bar size.
-            CGContextSetBlendMode(c,kCGBlendModeClear);
-            CGContextSetLineWidth(c,4.4);
-            CGContextMoveToPoint(c,2.5,16.7);
-            CGContextAddLineToPoint(c,17.5,1.3);
-            CGContextStrokePath(c);
-            CGContextSetBlendMode(c,kCGBlendModeNormal);
-            CGContextSetLineWidth(c,1.8);
-            CGContextMoveToPoint(c,2.5,16.7);
-            CGContextAddLineToPoint(c,17.5,1.3);
-            CGContextStrokePath(c);
+            // Two broken link halves with open ends facing the center.
+            CGContextTranslateCTM(c,10,9.9);
+            for(int i=0;i<2;i++){
+                CGContextSetLineWidth(c,1.55);
+                CGContextMoveToPoint(c,-2,2);
+                CGContextAddLineToPoint(c,-4.1,2);
+                CGContextAddArc(c,-4.1,0,2,M_PI_2,3*M_PI_2,0);
+                CGContextAddLineToPoint(c,-2,-2);
+                CGContextStrokePath(c);
+                CGContextSetLineWidth(c,1.25);
+                CGContextMoveToPoint(c,-.55,3.2);
+                CGContextAddLineToPoint(c,.15,1.8);
+                CGContextStrokePath(c);
+                CGContextRotateCTM(c,M_PI);
+            }
         }else if(glyph==GlyphStandard||glyph==GlyphNative){
             CGContextSetLineWidth(c,1.85);
             for(int i=0;i<(glyph==GlyphNative?1:2);i++){

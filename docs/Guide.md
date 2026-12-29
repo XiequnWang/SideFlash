@@ -11,7 +11,7 @@
 
 <img src="Guide.en.png" width="355" alt="Quick start"> <img src="Settings.en.png" width="355" alt="Settings">
 
-A slash means the iPad is disconnected. One arrow means native Sidecar and two mean the 120 Hz virtual screen is active. A lock means SideFlash is waiting for you to unlock the iPad. Dots indicate a transition. An exclamation mark means the menu has details about a problem. With Reduce Motion on, the dots stay still.
+A broken link means the iPad is disconnected. One arrow means native Sidecar and two mean the 120 Hz virtual screen is active. A lock means SideFlash is waiting for you to unlock the iPad. Dots indicate a transition. An exclamation mark means the menu has details about a problem. With Reduce Motion on, the dots stay still.
 
 ![Six menu bar icons in English](iPadStatus.en.png) · [Preview the animation](iPadStatus.en.gif)
 
