@@ -36,6 +36,13 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSTimer *_displayTimer;
     NSTimer *_glyphTimer;
     NSSwitch *_mainSwitch,*_positionSwitch;
+    NSSwitch *_lockSwitch;
+    NSTextField *_lockNote;
+    BOOL _disconnectOnLock;
+    NSTask *_lockWatch;
+    uint64_t _watchCable,_lockReturn;
+    ScreenID _watchSource;
+    double _nextWatch;
     NSTextField *_mainNote;
     NSButton *_advancedButton;
     NSView *_advancedOptions;
@@ -80,6 +87,8 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     EventHotKeyRef _hotkey;
     EventHandlerRef _keyHandler;
     ConnectionPolicy _plan;
+    NSTask *_unlockProbe;
+    unsigned _unlockWaits,_unknownReads;
     BOOL _locked,_followCable,_waitingMirror;
     NSString *_liveID;
     LinkType _liveLink;
@@ -93,8 +102,13 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSFileHandle *_unplugControl;
     USBPadWatcher *_watcher;
     NSTimer *_fallback;
+    __weak NSMenuItem *_trackingConnection;
 }
 - (void)launch:(Mode)mode;
+- (void)advanceAuto:(int)reading;
+- (BOOL)waitingForPad;
+- (void)syncLockWatch;
+- (void)endSession:(Mode)action;
 - (void)usbUpdated;
 - (void)checkLivePad;
 - (LinkType)panelTransport;
@@ -104,6 +118,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (void)cancelUnplug;
 - (void)showTools:(id)sender;
 - (NSMenu *)makeMenu;
+- (void)presentMenu:(NSMenu *)menu at:(NSPoint)point inView:(NSView *)view;
 - (void)refreshTools;
 - (void)confirmPrimary;
 - (NSUserDefaults *)soloPreferences;
@@ -133,6 +148,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 #include "DisplayProtection.h"
 #include "ToolsPanel.h"
 #include "Handoff.h"
+#include "LockWatch.h"
 #include "Automation.h"
 #include "Confirm.h"
 #include "WiFiMenu.h"
@@ -152,6 +168,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     _item.visible=!_hideIcon;
     _ignoreMain=[prefs boolForKey:@"DisableMainProtection"];
     _allowSolo=primaryEnabled(prefs);
+    _disconnectOnLock=[prefs boolForKey:@"DisconnectOnPadLock"];
     (void)currentTransport();
     if([NSUserDefaults.standardUserDefaults boolForKey:@"PanelShortcut"])[self registerPanelKey];
     [self setupAuto];
@@ -216,14 +233,18 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     if(displays(NO))return L(@"原生随航 · 高刷已关闭",@"Native Sidecar · High refresh off");
     if(_plan.enabled&&_plan.paused)return L(@"已暂停自动接入",@"Auto-connect paused");
     if(_plan.enabled&&!_plan.cable)return L(@"等待 USB · 可手动连接 Wi-Fi",@"Waiting for USB · Wi-Fi available manually");
+    if([self waitingForPad])return L(@"解锁 iPad 后自动连接",@"Unlock iPad to connect");
     if(_plan.pending)return L(@"等待接入随航",@"Waiting for Sidecar");
     return L(@"高刷已关闭",@"High refresh is off");
 }
+- (BOOL)nativeDesktop { return displays(NO)!=0; }
 - (StatusGlyph)glyph {
     if(_unplug)return GlyphBusy;
     if(_phase==Live)return ![self switchingTransport]&&[self hasFastMirror]?GlyphStandard:GlyphBusy;
     if(_phase!=Idle)return GlyphBusy;
     if(_issue)return GlyphError;
+    if([self waitingForPad])return GlyphLocked;
+    if([self nativeDesktop])return GlyphNative;
     return GlyphOff;
 }
 - (BOOL)reduceMotion {
@@ -258,8 +279,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     [NSRunLoop.mainRunLoop addTimer:_glyphTimer forMode:NSRunLoopCommonModes];
 }
 - (void)drawState {
+    [self syncLockWatch];
     NSStatusBarButton *b=_item.button;
     [self refreshTools];
+    [self updateTrackingConnection];
     if(!b||_hideIcon){[self stopGlyphMotion];return;}
     StatusGlyph mark=[self glyph];
     [self showGlyph:mark];
@@ -318,7 +341,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSMenuItem *power=[menu addItemWithTitle:live?disableTitle:enableTitle
         action:live?@selector(turnOffHighRefresh:):@selector(turnOnHighRefresh:) keyEquivalent:@""];
     power.target=self;power.enabled=ready&&!solo&&!_tryingPrimary;
-    power.image=statusIcon(live?GlyphOff:GlyphStandard);
+    power.image=statusIcon(live?GlyphNative:GlyphStandard);
     power.toolTip=live?L(@"保留当前随航连接，移除虚拟屏。",@"Remove the virtual display and keep Sidecar connected."):
         solo?L(@"请先接回显示器。",@"Reconnect a monitor first."):
         L(@"通过 120 Hz 虚拟屏开启高刷，沿用现有随航连接。",@"Mirror a 120 Hz virtual display using the current Sidecar session.");
@@ -336,6 +359,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         power.image=[NSImage imageWithSystemSymbolName:@"cable.connector" accessibilityDescription:@"USB"]?:power.image;
         power.toolTip=L(@"本次连接并开启高刷，保留自动连接设置。",@"Connect once with high refresh. Keep USB auto-connect unchanged.");
         power.action=@selector(connectUSB:);power.representedObject=@(_plan.cable);
+        if([self waitingForPad])[self showUnlockHint:power];
     }
     if(_waitingMirror){
         power.title=L(@"取消切换",@"Cancel switch");
@@ -387,6 +411,36 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     quit.toolTip=_tryingPrimary?L(@"退出会关闭唯一的虚拟主屏。请先接回显示器。",@"Quitting releases the only display. Reconnect a monitor first."):L(@"退出 SideFlash，停止自动连接。",@"Quit and stop automatic connections.");
     return menu;
 }
+- (void)showUnlockHint:(NSMenuItem *)item {
+    item.enabled=NO;
+    item.title=[self text];
+    item.toolTip=L(@"保持 USB 连接，解锁后会自动开启高刷。",@"Leave USB connected. High refresh starts automatically after unlock.");
+    item.image=[NSImage imageWithSystemSymbolName:@"lock" accessibilityDescription:nil];
+    [item setAccessibilityLabel:item.title];
+}
+- (void)updateTrackingConnection {
+    NSMenuItem *item=_trackingConnection;
+    if(!item)return;
+    if([self waitingForPad]&&!displays(NO)){[self showUnlockHint:item];return;}
+    if(_phase==Idle&&item.enabled&&!_unplug)return;
+    // Keep the original menu row inert when the state changes underneath
+    // the pointer. Never turn a pending Connect click into a disconnect.
+    item.enabled=NO;
+    item.title=[self text];
+    item.image=statusIcon([self glyph]);
+    item.toolTip=item.title;
+    [item setAccessibilityLabel:item.title];
+}
+- (void)presentMenu:(NSMenu *)menu at:(NSPoint)point inView:(NSView *)view {
+    NSMenuItem *first=menu.itemArray.firstObject;
+    if(sel_isEqual(first.action,@selector(connectUSB:))||sel_isEqual(first.action,@selector(connectWireless:))||
+       (_phase==Starting&&!first.action))_trackingConnection=first;
+    @try {
+        [menu popUpMenuPositioningItem:nil atLocation:point inView:view];
+    } @finally {
+        _trackingConnection=nil;
+    }
+}
 - (void)menu {
     NSMenu *menu=[self makeMenu];
     NSStatusBarButton *button=_item.button;
@@ -402,7 +456,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSPoint origin=NSMakePoint(x,NSMinY(bar)-10);
     [button highlight:YES];
     @try {
-        [menu popUpMenuPositioningItem:nil atLocation:origin inView:nil];
+        [self presentMenu:menu at:origin inView:nil];
     } @finally {
         [button highlight:NO];
     }
@@ -437,7 +491,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     // A quit request can itself occupy the main dispatch queue. Allow the
     // termination run loop to deliver the worker reply without that queue.
     [self performSelectorOnMainThread:@selector(finished:) withObject:job waitUntilDone:NO
-        modes:@[NSDefaultRunLoopMode,NSModalPanelRunLoopMode]];
+        modes:@[NSDefaultRunLoopMode,NSEventTrackingRunLoopMode,NSModalPanelRunLoopMode]];
 }
 - (void)finished:(NSTask*)job {
     if(job!=_worker)return;
@@ -480,16 +534,18 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
             [self performSelector:@selector(resumeDesktop) withObject:nil afterDelay:1.0];
         else [self forgetPrimary];
     }
-    if(was==Disconnect||was==DisconnectWiFi)pauseConnection(&_plan);
+    BOOL afterLock=was==Disconnect&&_lockReturn;
+    if(afterLock)[self finishLockDisconnect:rc];
+    else if(was==Disconnect||was==DisconnectWiFi)pauseConnection(&_plan);
     [self drawState];
     if(_handoverCable&&!_quitting)
         [self performSelector:@selector(recoverAfterMonitorLoss) withObject:nil afterDelay:1.0];
     if(_quitting){_awaitingQuit=YES;[self settleDisplay];return;}
     if(next!=Off && !rc)[self launch:next continuing:YES];
-    else {[self settleDisplay];[self scheduleAuto:retry?3:1.5];}
+    else {[self settleDisplay];[self scheduleAuto:afterLock?.45:retry?3:1.5];}
 }
 - (void)connectUSB:(NSMenuItem *)sender {
-    if(_phase!=Idle||displays(NO)||!_plan.cable||_plan.cable!=[sender.representedObject unsignedLongLongValue]||
+    if(_phase!=Idle||[self waitingForPad]||displays(NO)||!_plan.cable||_plan.cable!=[sender.representedObject unsignedLongLongValue]||
        soleUSBPad()!=_plan.cable||_worker||_locked||_plan.asleep||_quitting||!unlockedConsole())return;
     userConnect(&_plan);
     [self launch:Connect];
@@ -509,6 +565,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
 - (void)launch:(Mode)mode { [self launch:mode continuing:NO]; }
 - (void)launch:(Mode)mode continuing:(BOOL)continuation {
     if(_phase!=Idle||_worker||_quitting||_updateRestart)return;
+    [self cancelUnlockCheck];
     [self forgetPrimary];
     if(soleDisplay()&&mode!=Connect){[self cancelProtection];[self drawState];return;}
     BOOL primaryRequest=mode==Connect&&!displays(NO)&&!otherDesktop(0);
@@ -601,7 +658,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     }
     [self clearPendingUpdate];
     [self stopGlyphMotion];
-    _quitting=YES;[self cancelUnplug];[self forgetChange];[_linkTimer invalidate];[_fallback invalidate];[self cancelProbe];
+    _quitting=YES;[self stopLockWatch];[self cancelUnlockCheck];[self cancelUnplug];[self forgetChange];[_linkTimer invalidate];[_fallback invalidate];[self cancelProbe];
     if(_hotkey)UnregisterEventHotKey(_hotkey);
     if(_keyHandler)RemoveEventHandler(_keyHandler);
     [NSObject cancelPreviousPerformRequestsWithTarget:self];

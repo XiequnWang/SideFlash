@@ -1,148 +1,109 @@
 <p align="center">
-  <img src="docs/SideFlash.png" width="112" alt="SideFlash app icon">
+  <img src="docs/SideFlash.png" width="108" alt="SideFlash">
 </p>
 
 <h1 align="center">SideFlash</h1>
 
-<p align="center"><strong>Give Sidecar a 120 Hz desktop. Check how many frames reach your iPad.</strong></p>
+<p align="center"><strong>High refresh for Sidecar. An iPad-only desktop for Mac mini.</strong></p>
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg"><strong>Download v1.16.4 DMG · Apple silicon</strong></a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Latest release</a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg"><strong>Download v1.16.5 for Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Releases</a> ·
   <a href="docs/Guide.md">User guide</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/issues">Report an issue</a>
+  <a href="https://github.com/XiequnWang/SideFlash/issues">Issues</a>
 </p>
 
-SideFlash is a free, open-source menu bar app for macOS. It creates a 120 Hz virtual display on your Mac and mirrors it to an iPad over Apple Sidecar. You can keep your main monitor at its own refresh rate or try using an iPad as the only display for an unlocked Mac mini.
+SideFlash is a free, open-source Mac menu bar app. It creates a 120 Hz virtual display and mirrors it to your iPad over [Apple Sidecar](https://support.apple.com/en-us/102597). Your main monitor keeps its own refresh rate. Everything runs on the Mac.
 
-No iPad app, subscription or third-party display driver is required.
-
-**[New in 1.16.4](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4)** · With a separate main display, turn off **Switch between USB and Wi-Fi** to end Sidecar when you unplug your iPad. Choose **Connect iPad · Wi-Fi** whenever you want to reconnect wirelessly.
+**[New in 1.16.5](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.5)** · The menu bar shows when the iPad is locked. You can also have SideFlash disconnect when you lock the iPad and reconnect when you unlock it.
 
 <p align="center">
-  <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad receiver">
+  <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad">
   <img src="docs/WiFi.en.png" width="46%" alt="Wi-Fi test showing the Mac encoder rate and video round trip">
 </p>
 
-*USB measures frames the iPad reports displaying. Wi-Fi measures frames encoded on the Mac. The screenshots use sample readings from separate runs.*
+## Install
 
-## Get SideFlash
+On an **Apple silicon Mac running macOS 14 or later**, [download the DMG](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg), drag SideFlash to **Applications**, then open it from there. Look for the iPad icon in your menu bar.
 
-**[Download SideFlash 1.16.4 for Mac](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg)** · Apple silicon (M series) · macOS 14 or later. Check **Apple menu → About This Mac** if you're unsure which chip you have.
+**First launch.** SideFlash uses an ad hoc signature and hasn’t been notarized by Apple. If macOS can’t verify the developer, check that you downloaded the [official release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.5). If you trust the copy, dismiss the alert and go to **System Settings → Privacy & Security → Open Anyway** next to SideFlash. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) covers the different alerts.
 
-1. Double-click `SideFlash-1.16.4-arm64.dmg` and drag **SideFlash** into **Applications**.
-2. Once the copy finishes, eject the disk image and open **SideFlash** from **Applications** in Finder.
-3. Click the iPad icon in the menu bar to connect. SideFlash runs without a Dock icon.
-
-**Using 1.16 or later?** Choose **Check for Updates…** from the SideFlash menu. If the iPad is your only display, reconnect a monitor first. Disconnect Sidecar to let SideFlash restart.
-
-**Coming from 1.15 or earlier?** Install the DMG once. Reconnect a monitor if needed, quit SideFlash, replace the copy in Applications and reopen it. Your settings carry over.
-
-### If macOS blocks the first launch
-
-This build is ad hoc signed. It has no Developer ID signature or Apple notarization. If macOS **cannot verify the developer** or **cannot check the app for malicious software**, proceed only if you trust SideFlash and obtained it from [this project's GitHub release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.4).
-
-1. Dismiss the alert. Open **Apple menu → System Settings → Privacy & Security**.
-2. Scroll to **Security**, find the message naming **SideFlash**, and click **Open Anyway**.
-3. Authenticate if prompted. Check the app name again and click **Open**. This creates an exception for this app only. Leave system security protections enabled.
-
-Missing the button? Try opening SideFlash from Applications again, then return to Privacy & Security. [The button is available for about an hour](https://support.apple.com/guide/mac-help/mh40616/mac). On a managed Mac, contact your administrator.
-
-> **Stop if macOS reports malware, damage or that the app will harm your computer.** Delete that copy and check the source. See [Apple's safety guidance](https://support.apple.com/en-us/102445).
+**Updates.** In 1.16 and later, choose **Check for Updates…** from the menu. If you use iPad only, reconnect a monitor before restarting SideFlash. For earlier versions, install the DMG once to get the updater.
 
 <details>
-<summary>Optional · Verify the download or build from source</summary>
+<summary>Verify the download or build from source</summary>
 
-Download the [SHA-256 checksum](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.4/SideFlash-1.16.4-arm64.dmg.sha256) into the same folder as the DMG. Keep both filenames unchanged. Run `shasum -a 256 -c SideFlash-1.16.4-arm64.dmg.sha256` there in Terminal. Stop if it fails. A matching checksum confirms file integrity, but cannot provide Apple notarization.
+Save the [SHA-256 file](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.5/SideFlash-1.16.5-arm64.dmg.sha256) next to the DMG. In that folder, run `shasum -a 256 -c SideFlash-1.16.5-arm64.dmg.sha256`.
 
-[Download v1.16.4 source](https://github.com/XiequnWang/SideFlash/archive/refs/tags/v1.16.4.zip) · [Build script](Source/make.sh) · [MIT license](LICENSE)
-
-1. If needed, run `xcode-select --install` in Terminal and finish the installation.
-2. Unzip the download. In Terminal type `cd` followed by a space, drag the extracted folder into Terminal and press Return.
-3. Run `sh Source/make.sh`. Move the generated `SideFlash.app` to Applications and open it. Look for the iPad icon in the menu bar. The first build downloads [Sparkle](https://sparkle-project.org/) from GitHub and checks its pinned SHA-256 digest.
-
-If you prefer Git, you can clone and build the release directly.
+To build with Xcode Command Line Tools, run these commands in a fresh directory.
 
 ```sh
-git clone --depth 1 --branch v1.16.4 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16.5 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```
+
+[Build and test guide](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 </details>
 
 ## First connection
 
-Keep a monitor attached. Confirm [Apple Sidecar](https://support.apple.com/en-us/102597) can extend your desktop to the iPad. Use the same Apple Account with two-factor authentication on both devices.
+Use the same Apple Account with two-factor authentication on both devices. With your monitor connected, check that macOS can extend your desktop to the iPad using Sidecar.
 
-- **USB** — Unlock the iPad, connect a data cable and trust the Mac. Choose **Connect iPad · USB** if it hasn't connected automatically.
-- **Wi-Fi** — Unplug the cable, enable Wi-Fi, Bluetooth and Handoff, then choose your iPad from the menu. If another mirroring session is using the connection, stop it first.
-- **Already using Sidecar?** Choose **Turn on high refresh**. Choose **Turn off high refresh** to return to the native Sidecar desktop without ending the session.
+- **USB** — Unlock the iPad, plug in a data cable and trust the Mac. If needed, choose **Connect iPad · USB** from the menu.
+- **Wi-Fi** — Unplug USB, turn on Wi-Fi, Bluetooth and Handoff, then choose **Connect iPad · Wi-Fi**. If Sidecar reports a conflict, stop iPhone Mirroring or AirPlay first.
+- **Already connected?** Choose **Turn on high refresh**. Choose **Turn off high refresh** to go back to native Sidecar.
 
 <p align="center">
-  <img src="docs/iPadStatus.gif" width="328" alt="Menu bar states from left to right — high refresh on, off, switching and error">
-  <br>
-  <sub>High refresh on · Off · Switching · Error</sub>
+  <img src="docs/iPadStatus.en.gif" width="624" alt="Menu bar icons in light and dark mode. Offline, native Sidecar, high refresh, waiting for unlock, switching, error.">
 </p>
 
-## What you can do
+## Everyday use
 
-| Feature | How it works |
+| What you want | Where to set it |
 | --- | --- |
-| High refresh and HiDPI | Mirror a 120 Hz desktop at the default or a supported scaled size. Double arrows appear once SideFlash verifies the mirror. |
-| Switch between USB and Wi-Fi | When on, try Wi-Fi on unplug and prefer USB on reattachment. When off, unplugging disconnects the paired iPad. Manual Wi-Fi stays available in the menu. |
-| USB auto-connect | Connect on launch, cable attachment or wake after unlock. A manual disconnect pauses automatic attempts. |
-| Menu bar icon | Turn off **Show in menu bar** in Settings. Reopen SideFlash from Finder for settings and the **•••** menu. |
-| Advanced → Sync iPad position | Keep native Sidecar and high refresh aligned when using one monitor and one iPad. On by default. |
-| Advanced → Keep main display settings | Check HDR before mirroring and try to restore the same monitor’s resolution, refresh rate, HDR and color profile after switching. On by default. |
-| [Updates](docs/Guide.md#updates) | Daily checks are on by default. Automatic installation is off. Change either option in **Settings → Updates**. |
-| FPS and round trip | Run a moving test for about 20 seconds from **Settings → FPS**. Round trip covers the video link. It does not measure keypress-to-screen delay. |
+| Connect when you plug in | Enable **USB auto-connect** in the menu. It also runs on launch and wake. If the iPad is locked, leave it plugged in and unlock it. A manual disconnect pauses auto-connect. |
+| End Sidecar when the iPad locks | In **Settings**, turn on **Disconnect when iPad locks**. It’s off by default and applies to USB high refresh with a separate monitor. Enable **USB auto-connect** to reconnect on unlock. |
+| Move between USB and Wi-Fi | Enable **Switch between USB and Wi-Fi**. With this off, unplugging ends the paired USB session. You can still connect over Wi-Fi manually. |
+| Change text size | Choose **Settings → Display scaling**. |
+| Keep your layout and colors | **Settings → Advanced** includes iPad position sync and main display protection for resolution, refresh rate, HDR and color profile. Both are on by default. |
+| Hide the menu icon | Turn off **Show in menu bar**. Reopen SideFlash from Finder or Spotlight to get back to Settings. |
 
-### Does your iPad switch sides when it reconnects?
+### Use your iPad as the only display
 
-macOS can remember separate positions for native Sidecar and the high refresh desktop. If your iPad briefly appears on the wrong side, try this with one monitor and one iPad.
+1. With a monitor attached, pair your iPad over USB. Turn on **USB auto-connect** and **Settings → iPad only**.
+2. Keep the Mac awake, signed in and unlocked. Leave the iPad connected and unplug the monitor’s video cable.
+3. The first time you see the desktop, click **Keep virtual display** within 15 seconds. SideFlash remembers that iPad.
 
-1. With high refresh on, place the iPad desktop where you want it in **System Settings → Displays → Arrange**. Close System Settings.
-2. Under **Settings → Advanced**, leave **Sync iPad position** on. The next time high refresh starts, SideFlash saves the matching position to native Sidecar. The iPad may move once during that first sync.
-3. Leave **Keep main display settings** on in the same section if your monitor briefly goes black. SideFlash can correct an HDR change before mirroring. Some monitors may still flash while the signal changes.
+Keep a monitor handy for startup, FileVault login and recovery. [Mac mini setup and recovery](docs/Guide.md#setting-up-ipad-only)
 
-[See the settings](docs/Guide.md#options) · [USB reconnect test](docs/Measurements.md#usb-reconnect)
+## How fast is it?
 
-### Can I use just an iPad with a Mac mini?
+The virtual display runs at **120 Hz**. Your iPad’s panel and the Sidecar session determine how many frames you see. Going beyond 60 FPS requires an iPad with ProMotion.
 
-Yes. Pair once with a monitor attached, enable **USB auto-connect** and turn on **Settings → iPad only**. The Mac must already be awake, signed in and unlocked with SideFlash running.
+Here’s what one wired iPad Pro reported with a Mac mini during scrolling tests.
 
-With high refresh running over USB, **leave the iPad plugged in and unplug just the monitor**. SideFlash tries to keep the existing 120 Hz mirror. You can also connect the paired iPad over USB after removing the monitor.
+| Setup | Average FPS |
+| --- | ---: |
+| Native Sidecar | 59.98 |
+| SideFlash with a separate monitor | 110.21 |
+| iPad only, starting at 120 Hz | 113.37 |
+| iPad only, unplugging the monitor during high refresh | 113.72 |
 
-**Keep a monitor within reach.** When prompted, choose **Keep virtual display** within 15 seconds if the desktop works. SideFlash remembers the paired USB iPad on this Mac. Turn off **iPad only** to clear that choice. Reconnect a monitor if the desktop disappears or before quitting. Startup login and FileVault unlock are unavailable. [Setup and recovery](docs/Guide.md#setting-up-ipad-only).
-
-## Does it run at 120 FPS?
-
-**120 Hz is the virtual display's refresh rate.** Actual output depends on the iPad, the Sidecar session and the workload. A 60 Hz iPad stays limited to 60 Hz. SideFlash flags known 60 Hz models and leaves unrecognized models unclassified.
-
-Here are receiver counts from one wired iPad Pro. The first two rows are an early comparison using the same scrolling pattern. The iPad-only runs were a separate experiment on a Mac mini.
-
-| Setup | Displayed frames | Sample time | Mean FPS |
-| --- | ---: | ---: | ---: |
-| Native Sidecar | 1,081 | 18.023 s | 59.98 |
-| SideFlash with a separate monitor | 1,985 | 18.011 s | 110.21 |
-| iPad only, starting at 120 Hz | 2,722 | 24.009 s | 113.37 |
-| iPad only, unplugging the monitor during USB high refresh | 1,366 | 12.0115 s | 113.72 |
-
-These are short tests on one Mac mini. The previous 60 Hz startup path measured 62.91 FPS in a separate comparison. The receiver counters cannot confirm physical panel timing. [Frame counts](docs/samples.csv) · [Test notes and limitations](docs/Measurements.md) · [How to reproduce](CONTRIBUTING.md)
+Open **Settings → FPS** to try it. USB reports frames displayed by the iPad. Wi-Fi reports frames encoded by the Mac. Round trip measures the video link. [Measurements and test method](docs/Measurements.md) · [Sample data](docs/samples.csv)
 
 ## Compatibility and privacy
 
-- The build targets macOS 14 or later. Testing so far covers one Apple silicon Mac mini on macOS 27.3 and one iPad Pro. Other hardware and system versions need testing.
-- SideFlash uses private macOS interfaces, including SidecarCore and virtual display APIs. An OS update can break connections or measurements. Use one iPad at a time.
-- Settings, pairing identifiers and display layout stay on the Mac. Only a manual test reads video statistics and, over USB, the iPad log stream. SideFlash filters counters in memory and never saves or uploads raw logs. There is no telemetry.
-- Update checks contact [GitHub Pages](https://xiequnwang.github.io/SideFlash/appcast.xml) over HTTPS. GitHub can see normal request data such as the IP address and app version. Sparkle system profiling is disabled. SideFlash verifies signatures on both the feed and the downloaded DMG.
+SideFlash uses private macOS interfaces for Sidecar and virtual displays. We’ve tested one iPad Pro with an Apple silicon Mac mini running macOS 27.3. The app manages one iPad at a time.
+
+Settings and pairing information stay on your Mac. USB auto-connect checks a lock flag. With **Disconnect when iPad locks** enabled, SideFlash also checks it during wired high refresh. A USB frame test filters video counters from the iPad log stream in memory. SideFlash saves no raw logs and collects no telemetry.
+
+Sparkle checks [GitHub Pages](https://xiequnwang.github.io/SideFlash/appcast.xml) for updates and verifies signatures on the feed and installer.
 
 ## Contribute
 
-[Build and test](CONTRIBUTING.md) · [中文测试指南](docs/Contributing.md) · [Troubleshooting](docs/Guide.md) · [Issues](https://github.com/XiequnWang/SideFlash/issues)
+[Report an issue](https://github.com/XiequnWang/SideFlash/issues) · [Build and test](CONTRIBUTING.md) · [Troubleshooting](docs/Guide.md)
 
-Reports from other Mac and iPad combinations are especially useful. Please omit personal identifiers and raw logs.
-
-Thanks to the [BetterDisplay community](https://github.com/waydabber/BetterDisplay/discussions/5609) for exploring Sidecar frame rates. Related projects include [sidecarctl](https://github.com/tsilenzio/sidecarctl) and [SidecarKeeper](https://github.com/EMOEMOJAI/SidecarKeeper). SideFlash is an independent project.
+Thanks to the [BetterDisplay community](https://github.com/waydabber/BetterDisplay/discussions/5609) for exploring Sidecar frame rates. Related projects include [sidecarctl](https://github.com/tsilenzio/sidecarctl) and [SidecarKeeper](https://github.com/EMOEMOJAI/SidecarKeeper).

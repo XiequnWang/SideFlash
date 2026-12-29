@@ -50,10 +50,41 @@
 - (void)scheduleAuto:(NSTimeInterval)delay {
     if(_quitting)return;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(attemptAuto) object:nil];
-    if(_plan.pending)[self performSelector:@selector(attemptAuto) withObject:nil afterDelay:delay];
+    // A status menu runs a nested tracking loop. Neither the USB event nor
+    // the pending request should have to wait for that menu to close.
+    if(_plan.pending)[self performSelector:@selector(attemptAuto) withObject:nil afterDelay:delay
+        inModes:@[NSDefaultRunLoopMode,NSEventTrackingRunLoopMode]];
 }
-- (void)attemptAuto {
-    if(_quitting || !_plan.pending)return;
+- (BOOL)waitingForPad {
+    return _unlockWaits&&_plan.pending&&_phase==Idle;
+}
+- (void)cancelUnlockCheck {
+    NSTask *job=_unlockProbe;
+    _unlockProbe=nil;_unlockWaits=0;_unknownReads=0;
+    if(job.running)[job terminate];
+}
+- (void)unlockChecked:(NSTask *)job {
+    // Cable changes, sleep, manual actions and opt-out invalidate the job.
+    if(job!=_unlockProbe)return;
+    _unlockProbe=nil;
+    [self advanceAuto:job.terminationReason==NSTaskTerminationReasonExit?job.terminationStatus:41];
+}
+- (void)checkUnlock:(uint64_t)cable {
+    NSTask *task=NSTask.new;
+    task.executableURL=[self probeURL];
+    task.arguments=@[@"--lock-state",@(cable).stringValue];
+    task.standardInput=task.standardOutput=task.standardError=NSFileHandle.fileHandleWithNullDevice;
+    __weak PadSwitch *owner=self;
+    task.terminationHandler=^(NSTask *job){
+        [owner performSelectorOnMainThread:@selector(unlockChecked:) withObject:job waitUntilDone:NO
+            modes:@[NSDefaultRunLoopMode,NSEventTrackingRunLoopMode]];
+    };
+    _unlockProbe=task;
+    if(![task launchAndReturnError:NULL]){_unlockProbe=nil;[self advanceAuto:41];}
+}
+- (void)attemptAuto { [self advanceAuto:-1]; }
+- (void)advanceAuto:(int)reading {
+    if(_quitting||_updateRestart||!_plan.pending||_unlockProbe)return;
     uint64_t now=soleUSBPad();
     if(now!=_plan.cable){[self usbUpdated]; return;}
     NSDictionary *state=CFBridgingRelease(CGSessionCopyCurrentDictionary());
@@ -63,22 +94,52 @@
         return;
     }
     if(_phase==Live){
-        if(displays(NO))_plan.pending=false;
+        if(displays(NO)){_plan.pending=false;[self cancelUnlockCheck];}
         else [self scheduleAuto:1.0];
         return;
     }
+    // WindowServer can briefly report a departing display after the USB
+    // disconnect callback. Do not mistake it for an unlocked desktop.
+    if(_phase==Idle&&_unlockWaits&&displays(NO)){
+        if(_unlockWaits++<5){[self scheduleAuto:.45];return;}
+        _plan.pending=false;[self cancelUnlockCheck];[self drawState];return;
+    }
     if(_phase==Idle&&displays(NO)&&(soleDisplay()||currentTransport()==LinkWireless)){
-        _plan.pending=false;_soloActive=soleDisplay();[self drawState];return;
+        _plan.pending=false;[self cancelUnlockCheck];_soloActive=soleDisplay();[self drawState];return;
+    }
+    if(!requestReady(&_plan,_locked,_phase!=Idle||_worker!=nil))return;
+    // Check before creating a virtual primary or starting a new session.
+    // An existing Sidecar desktop must remain usable even if iPadOS locks.
+    if(!displays(NO)){
+        if(reading<0){[self checkUnlock:now];return;}
+        if(reading==PadLocked||(_unlockWaits&&reading!=PadUnlocked)){
+            if(++_unlockWaits==1){_issue=nil;[self drawState];}
+            // Back off if the iPad stays locked at a charging desk.
+            [self scheduleAuto:_unlockWaits<20?.8:_unlockWaits<60?3:10];
+            return;
+        }
+        // Discovery can lag USB enumeration. Retry once, then preserve the
+        // old path on unsupported systems unless we actually observed a lock.
+        if(reading!=PadUnlocked&&_unknownReads==0){_unknownReads++;[self scheduleAuto:.7];return;}
     }
     if(takeRequest(&_plan,_locked,_phase!=Idle||_worker!=nil)){
+        [self cancelUnlockCheck];
         _autoCable=now;
         [self launch:Connect];
     }
+}
+- (NSTimeInterval)usbJoinDelay {
+    // The watcher already debounced the port and the driver waits for
+    // Sidecar discovery. Keep the longer delay for first pairing and wake.
+    if(_plan.pending&&_phase==Idle&&!_locked&&!_plan.wakeWindow&&
+       [self pairedPrimary]&&!displays(NO)&&independentMain(CGMainDisplayID()))return .6;
+    return 1.6;
 }
 - (void)usbUpdated {
     if(_quitting)return;
     uint64_t now=soleUSBPad();
     if(now==_plan.cable)return;
+    [self cancelUnlockCheck];
     _handoverCable=0;
     [self forgetPrimary];
     [self cancelProbe];_seconds=0;_metrics=(LinkResult){0};_sampleLink=LinkUnknown;_probeIssue=nil;
@@ -89,13 +150,15 @@
     changeCable(&_plan,now);
     if(now)[self observeWiredPad];
     if(_phase==Live&&_route.to)_plan.pending=false;
-    [self drawState];[self scheduleAuto:1.6];
+    [self drawState];[self scheduleAuto:[self usbJoinDelay]];
 }
 - (void)deviceNotice {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(usbUpdated) object:nil];
-    [self performSelector:@selector(usbUpdated) withObject:nil afterDelay:.55];
+    [self performSelector:@selector(usbUpdated) withObject:nil afterDelay:.55
+        inModes:@[NSDefaultRunLoopMode,NSEventTrackingRunLoopMode]];
 }
 - (void)nap:(NSNotification *)note {
+    [self cancelUnlockCheck];
     [self cancelUnplug];_wiredPad=nil;_wiredCable=0;
     _handoverCable=0;
     [self forgetPrimary];
@@ -107,6 +170,7 @@
 }
 - (void)awake:(NSNotification *)note {
     if(_quitting)return;
+    [self cancelUnlockCheck];
     wakeNow(&_plan,soleUSBPad());
     if(_plan.cable)[self watchTransport];
     _issue=nil;
@@ -114,8 +178,9 @@
     [self performSelector:@selector(wakeSettled) withObject:nil afterDelay:10];
     [self drawState];[self scheduleAuto:3.5];
 }
-- (void)wakeSettled { _plan.wakeWindow=false; }
+- (void)wakeSettled { _plan.wakeWindow=false;[self syncLockWatch]; }
 - (void)locked:(NSNotification*)n {
+    [self cancelUnlockCheck];
     _locked=YES;[self cancelUnplug];_wiredPad=nil;_wiredCable=0;
     _handoverCable=0;[self forgetPrimary];[self finishProtection];[self cancelProbe];
     if(_waitingMirror)[self stopThen:Off];else [self forgetChange];
@@ -178,8 +243,9 @@
     __weak PadSwitch *owner=self;
     if(![_watcher watch:^{ [owner deviceNotice]; }]){
         _watcher=nil;
-        _fallback=[NSTimer scheduledTimerWithTimeInterval:5 repeats:YES block:^(NSTimer *t){ [owner usbUpdated]; }];
+        _fallback=[NSTimer timerWithTimeInterval:5 repeats:YES block:^(NSTimer *t){ [owner usbUpdated]; }];
         _fallback.tolerance=1;
+        [NSRunLoop.mainRunLoop addTimer:_fallback forMode:NSRunLoopCommonModes];
     }
     _soloActive=soleDisplay();
     _followCable=![NSUserDefaults.standardUserDefaults boolForKey:@"DisableCableHandoff"];
@@ -199,6 +265,7 @@
 }
 - (void)autoChoice:(id)sender {
     [self usbUpdated];
+    [self cancelUnlockCheck];
     setAutomatic(&_plan,!_plan.enabled);
     [NSUserDefaults.standardUserDefaults setBool:!_plan.enabled forKey:@"DisableUSBAutoJoin"];
     if(_phase==Live)_plan.pending=false;
@@ -209,7 +276,11 @@
     if((_phase!=Live && _phase!=Idle)||soleDisplay())return;
     Mode action=currentTransport()==LinkWireless?DisconnectWiFi:Disconnect;
     if(action==DisconnectWiFi&&!noUSBPad())return;
-    _handoverCable=0;pauseConnection(&_plan);
+    pauseConnection(&_plan);
+    [self endSession:action];
+}
+- (void)endSession:(Mode)action {
+    _handoverCable=0;
     if(_phase==Live&&_worker&&!_soloActive&&!_waitingMirror){
         [self protectChange:NO];
         [self forgetChange];[self cancelProbe];_phase=Stopping;_queued=Off;

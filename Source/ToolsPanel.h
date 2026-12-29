@@ -1,4 +1,4 @@
-// Included in PadSwitch. No probe starts on launch or when showing settings.
+// Included in PadSwitch. Frame measurements start only on user request.
 - (void)notice:(NSString *)text {
     NSAlert *alert=[NSAlert new];
     alert.messageText=text;
@@ -35,7 +35,7 @@
 }
 - (void)showActions:(NSButton *)sender {
     NSMenu *menu=[self makeMenu];
-    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMaxX(sender.bounds)-menu.size.width,-4) inView:sender];
+    [self presentMenu:menu at:NSMakePoint(NSMaxX(sender.bounds)-menu.size.width,-4) inView:sender];
 }
 - (void)positionChoice:(NSSwitch *)sender {
     [NSUserDefaults.standardUserDefaults setBool:sender.state==NSControlStateValueOn forKey:@"SyncSidecarPosition"];
@@ -153,6 +153,7 @@
     else if(size.length&&active)size=[L(@"虚拟屏  ·  ",@"Virtual  ·  ") stringByAppendingString:size];
     _modeLine.stringValue=_issue?:(size.length?size:solo?L(@"iPad 单屏",@"iPad only"):L(@"从菜单栏连接 iPad，支持 USB 和 Wi-Fi",@"Connect iPad via USB or Wi-Fi from the menu bar"));
     if(!size.length&&!_issue&&!solo&&_plan.paused)_modeLine.stringValue=L(@"开启高刷或重新插线恢复",@"Turn on high refresh or reattach the USB cable to resume");
+    if(!pad&&[self waitingForPad])_modeLine.stringValue=L(@"保持 USB 连接，解锁后会自动开启高刷。",@"Leave USB connected. High refresh starts automatically after unlock.");
     _modeLine.toolTip=_modeLine.stringValue;
     if(pad&&!_issue&&!_waitingMirror&&ready){
         PanelSupport support=[self panelSupport];
@@ -214,6 +215,13 @@
     [_linkBadge setFrameOrigin:NSMakePoint(_hideIcon?362:397,NSMinY(_linkBadge.frame))];
     _mainSwitch.state=_ignoreMain?NSControlStateValueOff:NSControlStateValueOn;
     _mainSwitch.enabled=ready&&!solo;
+    _lockSwitch.state=_disconnectOnLock?NSControlStateValueOn:NSControlStateValueOff;
+    _lockSwitch.enabled=ready&&!_tryingPrimary&&!solo;
+    _lockNote.stringValue=solo?L(@"iPad 是唯一屏幕时不会断开。",@"Paused while iPad is the only display."):
+        _plan.enabled?L(@"仅限 USB 双屏高刷。解锁后自动重连。",@"USB high refresh with a monitor. Reconnects on unlock."):
+        L(@"仅限 USB 双屏高刷。开启 USB 自动连接可在解锁后重连。",@"USB high refresh with a monitor. Enable USB auto-connect to resume.");
+    _lockSwitch.toolTip=L(@"仅在有独立主屏时检查已配对 iPad 的锁屏状态。断开时窗口可能移位。",@"Checks the paired iPad’s lock status only with a separate monitor. Windows may move when Sidecar disconnects.");
+    [_lockSwitch setAccessibilityHelp:_lockNote.stringValue];
     _positionSwitch.state=positionSyncEnabled(NSUserDefaults.standardUserDefaults)?NSControlStateValueOn:NSControlStateValueOff;
     _positionSwitch.enabled=ready&&!solo&&!_tryingPrimary;
     [self updateAdvancedButton:_displayWarning&&!solo];
@@ -253,6 +261,7 @@
 - (void)checkTransport {
     BOOL trackingRoute=_route.to!=LinkUnknown;
     [self rememberTransport];
+    if(_disconnectOnLock)[self syncLockWatch];
     if(trackingRoute&&!_route.to)[self drawState];
     if(_phase==Live&&_route.to&&!_waitingMirror&&!displays(NO))[self checkLivePad];
     if(_sampleLink!=LinkUnknown&&(_sampleLink!=[self panelTransport]||_lastDisplay!=motionDisplay())){
@@ -266,7 +275,8 @@
     _linkTicks=14;
     if(_linkTimer.valid)return;
     __weak PadSwitch *owner=self;
-    _linkTimer=[NSTimer scheduledTimerWithTimeInterval:.5 repeats:YES block:^(NSTimer *t){[owner checkTransport];}];
+    _linkTimer=[NSTimer timerWithTimeInterval:.5 repeats:YES block:^(NSTimer *t){[owner checkTransport];}];
+    [NSRunLoop.mainRunLoop addTimer:_linkTimer forMode:NSRunLoopCommonModes];
 }
 - (void)completedMedia:(NSTask *)task result:(LinkResult)result {
     if(_media!=task)return;

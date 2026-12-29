@@ -3,7 +3,7 @@
 
 // Fixed-size template. Only a verified mirror earns the speed chevrons.
 // The auto-connect preference is independent of what's on screen.
-typedef NS_ENUM(NSInteger, StatusGlyph) { GlyphStandard, GlyphOff, GlyphBusy, GlyphError, GlyphCount };
+typedef NS_ENUM(NSInteger, StatusGlyph) { GlyphStandard, GlyphOff, GlyphBusy, GlyphError, GlyphNative, GlyphLocked, GlyphCount };
 enum { StatusFrameCount=18 };
 static const double statusFrameDuration=.060;
 static void roundedInk(CGContextRef c, CGFloat x, CGFloat y, CGFloat w, CGFloat h, CGFloat r) {
@@ -29,16 +29,36 @@ static NSImage *statusImage(StatusGlyph glyph,NSUInteger frame) {
         CGContextSetBlendMode(c,kCGBlendModeClear);
         roundedInk(c,1.5,3,17,12,1.7);
         CGContextSetBlendMode(c,kCGBlendModeNormal);
-        roundedInk(c,6.75,4,6.5,1.15,.575);
-        if(glyph==GlyphStandard){
+        if(glyph!=GlyphOff)roundedInk(c,6.75,4,6.5,1.15,.575);
+        if(glyph==GlyphOff){
+            // Break the bezel on either side of the slash at menu-bar size.
+            CGContextSetBlendMode(c,kCGBlendModeClear);
+            CGContextSetLineWidth(c,4.4);
+            CGContextMoveToPoint(c,2.5,16.7);
+            CGContextAddLineToPoint(c,17.5,1.3);
+            CGContextStrokePath(c);
+            CGContextSetBlendMode(c,kCGBlendModeNormal);
+            CGContextSetLineWidth(c,1.8);
+            CGContextMoveToPoint(c,2.5,16.7);
+            CGContextAddLineToPoint(c,17.5,1.3);
+            CGContextStrokePath(c);
+        }else if(glyph==GlyphStandard||glyph==GlyphNative){
             CGContextSetLineWidth(c,1.85);
-            for(int i=0;i<2;i++){
-                CGFloat x=6+i*5;
+            for(int i=0;i<(glyph==GlyphNative?1:2);i++){
+                CGFloat x=glyph==GlyphNative?8.5:6+i*5;
                 CGContextMoveToPoint(c,x,12.65);
                 CGContextAddLineToPoint(c,x+3,10);
                 CGContextAddLineToPoint(c,x,7.35);
             }
             CGContextStrokePath(c);
+        }else if(glyph==GlyphLocked){
+            CGContextSetLineWidth(c,1.35);
+            CGContextMoveToPoint(c,7.95,10);
+            CGContextAddLineToPoint(c,7.95,11.5);
+            CGContextAddArc(c,10,11.5,2.05,M_PI,0,1);
+            CGContextAddLineToPoint(c,12.05,10);
+            CGContextStrokePath(c);
+            roundedInk(c,6.25,6.25,7.5,4.6,1.05);
         }else if(glyph==GlyphBusy){
             for(int i=0;i<3;i++){
                 CGFloat pulse=0;

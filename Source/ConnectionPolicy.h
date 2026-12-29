@@ -46,8 +46,11 @@ static inline void wakeNow(ConnectionPolicy *p, uint64_t tag){
 static inline void lostConnection(ConnectionPolicy *p){
     if(p->cable&&!p->asleep&&!p->wakeWindow&&!p->pending)pauseConnection(p);
 }
+static inline bool requestReady(const ConnectionPolicy *p, bool locked, bool busy){
+    return p->pending&&p->enabled&&p->cable&&!p->asleep&&!p->paused&&!locked&&!busy;
+}
 static inline bool takeRequest(ConnectionPolicy *p, bool locked, bool busy){
-    if(!p->pending||!p->enabled||!p->cable||p->asleep||p->paused||locked||busy)return false;
+    if(!requestReady(p,locked,busy))return false;
     p->pending=false;return true;
 }
 // Retry discovery once when the device is still waking. A rejected

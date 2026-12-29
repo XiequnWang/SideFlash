@@ -11,9 +11,9 @@
 
 <img src="Guide.en.png" width="355" alt="Quick start"> <img src="Settings.en.png" width="355" alt="Settings">
 
-The **double arrows** indicate that Sidecar is mirroring a 120 Hz virtual display. The empty outline means high refresh is off. Native Sidecar can stay connected. Three dots light up in sequence while connecting or switching. They stay still when Reduce Motion is on. A pause applies to USB auto-connect and appears next to that option in the menu.
+A slash means the iPad is disconnected. One arrow means native Sidecar and two mean the 120 Hz virtual screen is active. A lock means SideFlash is waiting for you to unlock the iPad. Dots indicate a transition. An exclamation mark means the menu has details about a problem. With Reduce Motion on, the dots stay still.
 
-![High refresh on, off, switching and error](iPadStatus.png) · [Preview the transition](iPadStatus.gif)
+![Six menu bar icons in English](iPadStatus.en.png) · [Preview the animation](iPadStatus.en.gif)
 
 Actual display FPS can vary even with [ProMotion](https://www.apple.com/newsroom/2017/06/ipad-pro-10-5-and-12-9-inch-models-introduces-worlds-most-advanced-display-breakthrough-performance/). SideFlash checks the connected model locally. The menu and settings flag known 60 Hz panels or unknown models. Both can use the virtual display and iPad-only mode. Test over USB to read receiver statistics.
 
@@ -32,6 +32,9 @@ Install the DMG manually once if you have 1.15 or earlier. Run SideFlash from a 
 ## Options
 
 - USB auto-connect runs on app launch, cable attachment and wake after unlock. It remembers one matched iPad. Launch at login is optional.
+- **Unlock iPad to connect** means you can leave the cable attached and unlock the iPad. If the device cannot report its lock state, unlock it before plugging in.
+- **Disconnect when iPad locks** is on the main Settings page and is off by default. With a separate monitor and USB high refresh, SideFlash checks the paired iPad’s lock flag. Two consecutive locked readings after an unlocked reading end Sidecar. With USB auto-connect enabled, unlocking resumes the session. Otherwise choose **Connect iPad · USB**. Windows may move when Sidecar disconnects. Wi-Fi, native Sidecar and iPad-only sessions stay connected.
+- If the iPad status bar covers the desktop, press **Globe-H** on the iPad Magic Keyboard, unlock the iPad and tap Sidecar to return.
 - **Switch between USB and Wi-Fi** is on by default. During high refresh with a separate monitor and the paired iPad, unplug to try Wi-Fi and reattach the cable to prefer USB. This works independently of USB auto-connect. If macOS removes the iPad display, the app briefly retains the virtual display and attempts one recovery for that same iPad. Lock, sleep, cancellation, timeout or an identity change stops recovery.
 - **With switching off**, unplugging disconnects the paired iPad that was using USB, even if macOS has already moved that session to Wi-Fi. This requires an awake, unlocked Mac with a separate main display. Turning the option off leaves an existing wireless session alone. Choose **Connect iPad · Wi-Fi** to reconnect manually.
 - With a monitor attached, quitting the app or turning off high refresh releases the virtual display while keeping native Sidecar connected. To end the session, choose **Disconnect Sidecar** or **Disconnect & pause**. A display may still flash when macOS changes the layout.

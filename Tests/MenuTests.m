@@ -3,13 +3,68 @@
 #undef main
 #include <assert.h>
 
+// Keep the main thread in the same mode as an open NSMenu. No USB changes,
+// real menu clicks, connection requests or display reconfiguration.
+@interface MenuTimingProbe:PadSwitch
+@property int detected,attempts,completed;
+@end
+@implementation MenuTimingProbe
+- (void)launch:(Mode)mode {abort();}
+- (void)launch:(Mode)mode continuing:(BOOL)flag {abort();}
+- (void)refreshTools {}
+- (BOOL)hasFastMirror {return self.phase==Live;}
+- (PanelSupport)panelSupport {return PanelProMotion;}
+- (NSString *)pairedPrimary {return @"11111111-1111-1111-1111-111111111111";}
+- (void)usbUpdated {
+    self.detected++;
+    changeCable(&_plan,42);
+    assert(_plan.pending);
+    [self scheduleAuto:[self usbJoinDelay]];
+}
+- (void)attemptAuto {
+    if(!takeRequest(&_plan,_locked,self.phase!=Idle))return;
+    self.attempts++;self.phase=Starting;self.current=Connect;
+    [self drawState];
+    assert(![_trackingConnection isEnabled]);
+    assert([_trackingConnection.title isEqual:[self text]]);
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
+        [self workerExited:NSTask.new];
+    });
+}
+- (void)finished:(NSTask *)job {
+    self.completed++;self.phase=Live;self.current=Standard;
+    [self drawState];
+}
+- (void)run {
+    NSMenuItem *button=[[NSMenuItem alloc] initWithTitle:@"USB" action:@selector(connectUSB:) keyEquivalent:@""];
+    button.representedObject=@42;_trackingConnection=button;
+    _plan.enabled=true;
+    [self deviceNotice];[self deviceNotice];
+    double start=CACurrentMediaTime();
+    while(!self.completed&&CACurrentMediaTime()-start<4)
+        [NSRunLoop.mainRunLoop runMode:NSEventTrackingRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:.05]];
+    assert(self.detected==1&&self.attempts==1&&self.completed==1);
+    assert(!button.enabled&&[button.title isEqual:[self text]]);
+    [self connectUSB:button];spin(.12);
+    assert(self.phase==Live&&self.attempts==1&&self.completed==1);
+    _trackingConnection=nil;
+    _plan.pending=true;
+    [self scheduleAuto:.02];pauseConnection(&_plan);[self scheduleAuto:0];
+    spin(.08);
+    assert(self.attempts==1&&!_plan.pending);
+    puts("PASS USB debounce, auto-connect, worker completion and inert menu row while tracking, no duplicate after dismissal");
+}
+@end
+
 @interface MenuProbe : PadSwitch
 @property NSInteger menuCount;
 @property NSArray *lastTitles;
 @property BOOL still;
+@property BOOL native;
 @end
 @implementation MenuProbe
 - (BOOL)reduceMotion {return self.still;}
+- (BOOL)nativeDesktop {return self.native;}
 - (PanelSupport)panelSupport {return PanelProMotion;}
 - (BOOL)hasFastMirror {return self.phase==Live&&!_waitingMirror;}
 - (NSString *)preferredWirelessID {return @"11111111-1111-1111-1111-111111111111";}
@@ -25,12 +80,13 @@
     BOOL active=self.phase==Live;
     BOOL wifi=!_plan.cable&&!displays(NO)&&self.phase==Idle;
     BOOL usb=_plan.cable&&!displays(NO)&&self.phase==Idle;
-    NSMenuItem *power=[m itemWithTitle:active?@"关闭高刷":wifi?@"连接 iPad · Wi-Fi":usb?@"连接 iPad · USB":@"开启高刷"];
+    BOOL waiting=usb&&[self waitingForPad];
+    NSMenuItem *power=[m itemWithTitle:active?@"关闭高刷":wifi?@"连接 iPad · Wi-Fi":waiting?@"解锁 iPad 后自动连接":usb?@"连接 iPad · USB":@"开启高刷"];
     assert(power && power.image);
     assert(![m itemWithTitle:active?@"开启高刷":@"关闭高刷"]);
     assert(![m itemWithTitle:@"标准高刷"]&&![m itemWithTitle:@"请求 120 FPS"]);
     assert(sel_isEqual(power.action,active?@selector(turnOffHighRefresh:):wifi?@selector(connectWireless:):usb?@selector(connectUSB:):@selector(turnOnHighRefresh:)));
-    assert(power.enabled==((active||self.phase==Idle)&&!soleDisplay()));
+    assert(power.enabled==((active||self.phase==Idle)&&!soleDisplay()&&!waiting));
     if(displays(NO))assert([m itemWithTitle:_plan.enabled?@"断开并暂停":@"断开随航"]!=nil);
     assert(([m itemWithTitle:@"关闭高刷"]!=nil)==(self.phase==Live));
     assert([[m itemWithTitle:@"退出"].keyEquivalent isEqual:@"q"]);
@@ -42,14 +98,17 @@
     assert([m itemWithTitle:_plan.enabled&&_plan.paused?@"USB 自动连接 · 已暂停":@"USB 自动连接"]!=nil);
     assert([m itemWithTitle:@"自动切换 USB 和 Wi-Fi"]!=nil);
     assert([m itemWithTitle:@"设置…"]!=nil);
-    if(usb)assert(m.itemArray.firstObject==power&&power.enabled&&[power.representedObject unsignedLongLongValue]==_plan.cable);
+    if(usb)assert(m.itemArray.firstObject==power&&[power.representedObject unsignedLongLongValue]==_plan.cable);
 }
 - (void)testState:(StatusGlyph)glyph {
     _plan.enabled=YES; _plan.paused=NO;_plan.cable=1;_plan.pending=false;
     self.issue=nil;self.current=Off;self.phase=Idle;
+    self.native=NO;_unlockWaits=0;
     switch(glyph){
     case GlyphStandard:self.current=Standard; self.phase=Live; break;
     case GlyphOff:_plan.paused=YES;break;
+    case GlyphNative:self.native=YES;break;
+    case GlyphLocked:_plan.pending=true;_unlockWaits=1;break;
     case GlyphError:self.issue=@"异常";break;
     case GlyphBusy:self.phase=Starting;self.current=Connect;break;
     default:abort();
@@ -94,6 +153,7 @@
     puts("PASS status item hides, reopen selects settings, restore preserves button action");
 }
 - (void)testIndicators {
+    self.native=NO;_unlockWaits=0;
     self.phase=Idle;self.current=Off;self.issue=nil;
     _plan=(ConnectionPolicy){.enabled=true,.cable=1,.paused=true};
     assert([self glyph]==GlyphOff);
@@ -203,6 +263,7 @@ int main(void){@autoreleasepool{
     MenuProbe *p=[MenuProbe new];
     [p applicationDidFinishLaunching:[NSNotification notificationWithName:NSApplicationDidFinishLaunchingNotification object:NSApp]];
     showEnglish=NO;spin(.18);[[MenuChoices new] test];
+    [[MenuTimingProbe new] run];
     for(int i=0;i<GlyphCount;i++)[p testState:i];
     [p testIndicators];
     [p testMotion];

@@ -73,7 +73,9 @@
     assert(_mainSwitch.state==NSControlStateValueOn&&[_mainNote.stringValue containsString:@"HDR"]);
     assert(_positionSwitch.enabled&&_positionSwitch.state==NSControlStateValueOn&&[_positionSwitch.toolTip containsString:@"one monitor"]);
     assert([_positionSwitch isDescendantOf:_advancedOptions]&&[_mainSwitch isDescendantOf:_advancedOptions]);
-    for(NSView *control in @[_scales,_soloSwitch,_iconSwitch,_keySwitch,_loginSwitch])
+    assert(!_lockSwitch.state&&[_lockSwitch.accessibilityLabel isEqual:@"Disconnect when iPad locks"]);
+    assert([_lockNote.cell cellSize].width<=NSWidth(_lockNote.frame));
+    for(NSView *control in @[_scales,_soloSwitch,_lockSwitch,_iconSwitch,_keySwitch,_loginSwitch])
         assert(![control isDescendantOf:_advancedOptions]);
     assert(_advancedOptions.hidden&&!_advancedOpen&&[_advancedButton.title containsString:@"Advanced"]);
     assert([[self soloSteps] containsString:@"USB auto-connect"]&&[[self soloSteps] containsString:@"Keep virtual display"]);
@@ -96,21 +98,22 @@
     for(int i=3;i>=0;i--){
         _tabs.selectedSegment=i;[self selectPage:_tabs];
         for(int j=0;j<4;j++)assert(_pages[j].hidden==(i!=j));
-        assert(NSHeight(_panel.contentView.bounds)==(i==0?353:i==1?527:i==2?437:568));
+        assert(NSHeight(_panel.contentView.bounds)==(i==0?353:i==1?591:i==2?437:568));
         assert(NSContainsRect(_panel.contentView.bounds,_pages[i].frame));
         if(i==1){
             assert(!_advancedButton.hiddenOrHasHiddenAncestor&&_mainSwitch.hiddenOrHasHiddenAncestor);
             NSRect closed=_pages[1].frame;
             [_advancedButton performClick:nil];
             assert(_advancedOpen&&!_advancedOptions.hidden&&!_positionSwitch.hiddenOrHasHiddenAncestor);
-            assert(NSHeight(_panel.contentView.bounds)==674&&NSContainsRect(_panel.contentView.bounds,_pages[1].frame));
+            assert(NSHeight(_panel.contentView.bounds)==738&&NSContainsRect(_panel.contentView.bounds,_pages[1].frame));
             assert(NSMaxY(_advancedOptions.frame)<=NSMinY(_advancedButton.superview.frame));
             assert(_mainSwitch.state&&_positionSwitch.state);
             showEnglish=NO;[self buildTools];
-            assert([_advancedButton.title containsString:@"高级设置"]&&!_advancedOptions.hidden&&NSHeight(_panel.contentView.bounds)==674);
+            assert([_advancedButton.title containsString:@"高级设置"]&&!_advancedOptions.hidden&&NSHeight(_panel.contentView.bounds)==738);
+            assert([_lockSwitch.accessibilityLabel isEqual:@"iPad 锁屏时断开随航"]);
             showEnglish=YES;[self buildTools];[_advancedButton performClick:nil];
             assert(!_advancedOpen&&_advancedOptions.hidden&&NSEqualRects(_pages[1].frame,closed));
-            assert(NSHeight(_panel.contentView.bounds)==527&&_mainSwitch.state&&_positionSwitch.state);
+            assert(NSHeight(_panel.contentView.bounds)==591&&_mainSwitch.state&&_positionSwitch.state);
             puts("PASS compact settings, expansion, language rebuild, collapsed warning and restored layout");
         }
     }
@@ -180,7 +183,7 @@
     _confirmDeadline=NSProcessInfo.processInfo.systemUptime+15;
     [self keepPrimary:nil];
     assert(!_confirmPanel&&self.phase==Live&&_primaryKept);
-    assert(!_positionSwitch.enabled&&!_soloSwitch.enabled&&[_soloNote.stringValue containsString:@"Reconnect"]);
+    assert(!_positionSwitch.enabled&&!_soloSwitch.enabled&&!_lockSwitch.enabled&&[_soloNote.stringValue containsString:@"Reconnect"]);
     assert(![[self makeMenu] itemWithTitle:@"iPad only · 120 Hz"].enabled);
     [self turnOffHighRefresh:nil];assert(self.phase==Live);
     [self.control closeFile];

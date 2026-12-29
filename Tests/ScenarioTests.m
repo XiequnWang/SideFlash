@@ -65,6 +65,7 @@
 @property BOOL reuse;
 @end
 @implementation Stub
+- (void)checkUnlock:(uint64_t)cable {assert(cable);[self advanceAuto:PadUnlocked];}
 - (void)launch:(Mode)mode { self.calls++;self.requestedMode=mode; }
 - (BOOL)canReuseDesktop:(ScreenID)pad cable:(uint64_t)cable {return self.reuse&&pad==3&&cable==42;}
 - (void)testReturn {

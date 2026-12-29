@@ -1,5 +1,5 @@
-// Short-lived, user-initiated USB measurement. Process lines in memory,
-// returning only numeric frame totals and elapsed time on stdout.
+// Separate, short-lived USB operations. Only a user-initiated measurement
+// opens the log relay. The lock check reads one boolean and exits silently.
 #import <Foundation/Foundation.h>
 #import "USB.h"
 #include "FrameStats.h"
@@ -13,12 +13,12 @@ static int (*subscribe)(void(*)(Notice*,void*),int,int,void*,DeviceRef*);
 static unsigned int (*devicePort)(DeviceRef);
 static int (*isPaired)(DeviceRef),(*connectDevice)(DeviceRef),(*startSession)(DeviceRef);
 static int (*endSession)(DeviceRef),(*disconnectDevice)(DeviceRef);
-static CFStringRef (*deviceValue)(DeviceRef,CFStringRef,CFStringRef);
+static CFTypeRef (*deviceValue)(DeviceRef,CFStringRef,CFStringRef);
 static int (*openService)(DeviceRef,CFStringRef,CFDictionaryRef,DeviceRef*);
 static int (*receiveBytes)(DeviceRef,void*,int),(*invalidate)(DeviceRef);
 static uint32_t port;
 static uint64_t connection;
-static BOOL started;
+static BOOL started,lockCheck,watchLock;
 @protocol SidecarQuery <NSObject>
 + (id)sharedManager;
 - (NSArray*)connectedDevices;
@@ -47,6 +47,7 @@ static BOOL loadAPI(void){
     LOAD(endSession,AMDeviceStopSession);
     LOAD(disconnectDevice,AMDeviceDisconnect);
     LOAD(deviceValue,AMDeviceCopyValue);
+    if(lockCheck)return YES;
     LOAD(openService,AMDeviceSecureStartService);
     LOAD(receiveBytes,AMDServiceConnectionReceive);
     LOAD(invalidate,AMDServiceConnectionInvalidate);
@@ -81,6 +82,28 @@ static int measure(DeviceRef service){
     }
     return 42;
 }
+static int readLock(DeviceRef d){
+    CFTypeRef value=deviceValue(d,NULL,CFSTR("PasswordProtected"));
+    int result=41;
+    if(value&&CFGetTypeID(value)==CFBooleanGetTypeID())
+        result=CFBooleanGetValue((CFBooleanRef)value)?PadLocked:PadUnlocked;
+    if(value)CFRelease(value);
+    return result;
+}
+static int observeLock(DeviceRef d){
+    LockEdge edge={0};
+    // Keep one helper for the active session instead of launching one per
+    // sample. Bound every call and stop on a change of cable or owner.
+    while(getppid()!=1)@autoreleasepool{
+        alarm(6);
+        if(soleUSBPad()!=connection)return 42;
+        int value=readLock(d);
+        if(value!=PadLocked&&value!=PadUnlocked)return 41;
+        if(confirmedLock(&edge,value))return PadLocked;
+        usleep(edge.confirming?850000:1500000);
+    }
+    return 42;
+}
 static void onNotice(Notice *n,void *context){
     if(n->event!=1 || started || !n->device || devicePort(n->device)!=port)return;
     DeviceRef d=n->device;
@@ -88,6 +111,11 @@ static void onNotice(Notice *n,void *context){
     started=YES;
     if(connectDevice(d))exit(41);
     if(isPaired(d)!=1 || startSession(d)){disconnectDevice(d);exit(41);}
+    if(lockCheck){
+        int result=watchLock?observeLock(d):readLock(d);
+        endSession(d);disconnectDevice(d);
+        exit(soleUSBPad()==connection?result:42);
+    }
     NSString *kind=CFBridgingRelease(deviceValue(d,NULL,CFSTR("ProductType")));
     DeviceRef relay=NULL;
     int rc=[kind hasPrefix:@"iPad"]?openService(d,CFSTR("com.apple.syslog_relay"),NULL,&relay):1;
@@ -97,13 +125,19 @@ static void onNotice(Notice *n,void *context){
     invalidate(relay);
     exit(rc);
 }
-int main(void){@autoreleasepool{
-    alarm(27);
+int main(int argc,const char **argv){@autoreleasepool{
+    watchLock=argc==3&&!strcmp(argv[1],"--watch-lock");
+    lockCheck=watchLock||(argc==3&&!strcmp(argv[1],"--lock-state"));
+    if(argc!=1&&!lockCheck)return 42;
+    alarm(lockCheck?3:27);
     connection=usbPadAtPort(&port);
-    if(!connection||!port||!wiredSession())return 42;
+    if(!connection||!port)return 42;
+    if(lockCheck){
+        if(connection!=strtoull(argv[2],NULL,10))return 42;
+    }else if(!wiredSession())return 42;
     if(!loadAPI())return 40;
     DeviceRef sub=NULL;
     if(subscribe(onNotice,0,0,NULL,&sub))return 41;
-    CFRunLoopRunInMode(kCFRunLoopDefaultMode,7,false);
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode,lockCheck?1.5:7,false);
     return 41;
 }}

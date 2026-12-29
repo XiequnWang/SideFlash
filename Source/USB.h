@@ -1,6 +1,19 @@
 #pragma once
 #import <IOKit/IOKitLib.h>
 
+// Exit codes from FrameProbe --lock-state. Any other result is inconclusive.
+enum { PadUnlocked=0, PadLocked=50 };
+// Arm only after a known unlocked sample on this attachment. A transient
+// lock or an unavailable reading must never take down a working desktop.
+typedef struct { BOOL armed,confirming; } LockEdge;
+static inline BOOL confirmedLock(LockEdge *edge,int value){
+    if(value==PadUnlocked)edge->armed=YES;
+    BOOL locked=edge->armed&&value==PadLocked;
+    BOOL confirmed=locked&&edge->confirming;
+    edge->confirming=locked;
+    return confirmed;
+}
+
 // The registry entry ID represents an attachment, not the iPad's serial number.
 static inline uint64_t usbPadScan(uint32_t *location,unsigned *found) {
     if(found)*found=UINT_MAX;

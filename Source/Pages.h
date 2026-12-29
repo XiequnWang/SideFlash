@@ -20,7 +20,7 @@
     _tabs.selectedSegment=_page;[body addSubview:_tabs];
     NSMutableArray *views=[NSMutableArray array];
     for(int i=0;i<4;i++){
-        CGFloat height=i==0?212:i==1?386:i==2?296:427;
+        CGFloat height=i==0?212:i==1?450:i==2?296:427;
         NSView *page=[[NSView alloc]initWithFrame:NSMakeRect(22,440+offset-height,480,height)];
         page.hidden=i!=_page;
         [body addSubview:page];[views addObject:page];
@@ -63,8 +63,8 @@
     labelIn(v,NSMakeRect(21,352,300,21),L(@"iPad 高刷副屏 · 单屏模式",@"High refresh · iPad only"),13,NSFontWeightRegular,NSColor.whiteColor);
     tip(v,285,@"ipad.landscape",L(@"连接 iPad",@"Connect iPad"),
         L(@"解锁 iPad，从菜单栏选择 USB 或 Wi-Fi。关闭自动切换后，拔线会断开随航，仍可手动连接 Wi-Fi。",@"Unlock iPad and connect from the menu bar. With switching off, unplugging ends Sidecar. You can still choose Wi-Fi manually."));
-    tip(v,202,@"chevron.forward.2",L(@"双箭头表示虚拟屏已开启",@"What the double arrows mean"),
-        L(@"三点表示正在切换。120 Hz 是虚拟屏刷新率，iPad 需支持 ProMotion 才能显示超过 60 FPS。USB 测 iPad 显示帧率，Wi-Fi 测 Mac 编码帧率。",@"Dots mean switching. Double arrows mark a 120 Hz virtual display. Exceeding 60 FPS requires ProMotion. USB tests iPad display FPS. Wi-Fi tests Mac encoding."));
+    tip(v,202,@"chevron.forward.2",L(@"菜单栏图标",@"Menu bar icons"),
+        L(@"单箭头表示原生随航，双箭头表示 120 Hz 虚拟屏。小锁表示等待解锁，三点表示正在切换。iPad 需支持 ProMotion 才能显示超过 60 FPS。",@"One arrow means native Sidecar, two mean a 120 Hz virtual display. A lock means waiting for unlock. Dots mean switching. Above 60 FPS requires ProMotion."));
     tip(v,119,@"macmini",L(@"只用 iPad 当屏幕",@"Use iPad as your only display"),
         L(@"先接着主屏完成 USB 配对。开启「USB 自动连接」，在「设置 → iPad 单屏」点问号查看步骤。Mac 需已登录并解锁。",@"Pair over USB with a monitor attached. Turn on USB auto-connect. Click the question mark next to iPad only in Settings."));
     divider(v,58);
@@ -127,13 +127,18 @@
     NSView *basic=[[NSView alloc] initWithFrame:v.bounds];
     basic.autoresizingMask=NSViewMinYMargin;
     [v addSubview:basic];
-    NSView *modes=surface(basic,NSMakeRect(0,244,480,137));
+    NSView *modes=surface(basic,NSMakeRect(0,244,480,201));
     NSString *scale=L(@"高刷缩放",@"Display scaling");
-    labelIn(modes,NSMakeRect(21,98,194,20),scale,13,NSFontWeightMedium,text);
-    _scales=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(238,94,220,29) pullsDown:NO];
+    labelIn(modes,NSMakeRect(21,162,194,20),scale,13,NSFontWeightMedium,text);
+    _scales=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(238,158,220,29) pullsDown:NO];
     [_scales setAccessibilityLabel:scale];_scales.target=self;_scales.action=@selector(scaleChange:);
     _scales.toolTip=L(@"更改缩放时会短暂重建虚拟屏，随航保持连接。",@"Changing size briefly rebuilds the virtual display.");
-    [modes addSubview:_scales];_choices=nil;divider(modes,83);
+    [modes addSubview:_scales];_choices=nil;divider(modes,147);
+    NSString *lockTitle=L(@"iPad 锁屏时断开随航",@"Disconnect when iPad locks");
+    labelIn(modes,NSMakeRect(21,114,355,20),lockTitle,13,NSFontWeightSemibold,text);
+    _lockSwitch=switchIn(modes,113,lockTitle,self,@selector(lockChoice:));
+    _lockNote=labelIn(modes,NSMakeRect(21,91,435,19),@"",12.5,NSFontWeightRegular,NSColor.secondaryLabelColor);
+    divider(modes,83);
     NSString *solo=L(@"iPad 单屏",@"iPad only");
     NSTextField *soloTitle=labelIn(modes,NSMakeRect(21,51,208,20),solo,13,NSFontWeightSemibold,text);
     CGFloat titleWidth=ceil([solo sizeWithAttributes:@{NSFontAttributeName:soloTitle.font}].width);
