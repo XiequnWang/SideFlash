@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.zh-Hans.md">简体中文</a> ·
-  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg"><strong>Download v1.16.6 for Apple silicon</strong></a> ·
+  <a href="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.7/SideFlash-1.16.7-arm64.dmg"><strong>Download v1.16.7 for Apple silicon</strong></a> ·
   <a href="https://github.com/XiequnWang/SideFlash/releases/latest">Releases</a> ·
   <a href="docs/Guide.md">User guide</a> ·
   <a href="https://github.com/XiequnWang/SideFlash/issues">Issues</a>
@@ -16,7 +16,7 @@
 
 SideFlash is a free, open-source Mac menu bar app. It creates a 120 Hz virtual display and mirrors it to your iPad over [Apple Sidecar](https://support.apple.com/en-us/102597). Your main monitor keeps its own refresh rate. Everything runs on the Mac.
 
-**[New in 1.16.6](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.6)** · A broken link in the menu bar means your iPad is disconnected. A lock means SideFlash is waiting for you to unlock it.
+**[New in 1.16.7](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.7)** · If Sidecar needs another moment to recognize your paired iPad over USB, SideFlash now retries automatically up to twice.
 
 <p align="center">
   <img src="docs/FPS.en.png" width="46%" alt="USB test showing the frame rate reported by the iPad">
@@ -25,21 +25,21 @@ SideFlash is a free, open-source Mac menu bar app. It creates a 120 Hz virtual d
 
 ## Install
 
-On an **Apple silicon Mac running macOS 14 or later**, [download the DMG](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg), drag SideFlash to **Applications**, then open it from there. Look for the iPad icon in your menu bar.
+On an **Apple silicon Mac running macOS 14 or later**, [download the DMG](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.7/SideFlash-1.16.7-arm64.dmg), drag SideFlash to **Applications**, then open it from there. Look for the iPad icon in your menu bar.
 
-**First launch.** SideFlash uses an ad hoc signature and hasn’t been notarized by Apple. If macOS can’t verify the developer, check that you downloaded the [official release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.6). If you trust the copy, dismiss the alert and go to **System Settings → Privacy & Security → Open Anyway** next to SideFlash. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) covers the different alerts.
+**First launch.** SideFlash uses an ad hoc signature and hasn’t been notarized by Apple. If macOS can’t verify the developer, check that you downloaded the [official release](https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.7). If you trust the copy, dismiss the alert and go to **System Settings → Privacy & Security → Open Anyway** next to SideFlash. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) covers the different alerts.
 
 **Updates.** In 1.16 and later, choose **Check for Updates…** from the menu. If you use iPad only, reconnect a monitor before restarting SideFlash. For earlier versions, install the DMG once to get the updater.
 
 <details>
 <summary>Verify the download or build from source</summary>
 
-Save the [SHA-256 file](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg.sha256) next to the DMG. In that folder, run `shasum -a 256 -c SideFlash-1.16.6-arm64.dmg.sha256`.
+Save the [SHA-256 file](https://github.com/XiequnWang/SideFlash/releases/download/v1.16.7/SideFlash-1.16.7-arm64.dmg.sha256) next to the DMG. In that folder, run `shasum -a 256 -c SideFlash-1.16.7-arm64.dmg.sha256`.
 
 To build with Xcode Command Line Tools, run these commands in a fresh directory.
 
 ```sh
-git clone --depth 1 --branch v1.16.6 https://github.com/XiequnWang/SideFlash.git
+git clone --depth 1 --branch v1.16.7 https://github.com/XiequnWang/SideFlash.git
 cd SideFlash
 sh Source/make.sh
 ```

@@ -1,5 +1,17 @@
 #pragma once
 #include "USB.h"
+#include "ConnectionPolicy.h"
+
+static int usbConnectionFailure(NSError *error){
+    // Only retry a missing Sidecar target. A timeout, rejection or unrelated
+    // domain with the same number must not trigger another connection.
+    for(unsigned i=0;i<4&&[error isKindOfClass:NSError.class];i++){
+        if([error.domain isEqualToString:@"SidecarErrorDomain"])
+            return error.code==-200?USBTargetNotReady:34;
+        error=error.userInfo[NSUnderlyingErrorKey];
+    }
+    return 34;
+}
 
 // Never pick an arbitrary nearby device. Pin the sole previously used iPad
 // while it is cabled, then require that same Sidecar UUID on later attempts.
@@ -66,16 +78,17 @@ static int wireSession(BOOL disconnect, BOOL checkOnly,uint64_t requiredCable){
         // Bring a new session up once without tearing down an existing one.
         id conf=makeConfig();
         if(!conf)return 30;
-        __block BOOL answered=NO, success=NO;
+        __block BOOL answered=NO;
+        __block int failure=34;
         // Cover the initial desktop attach too. This is best effort, with
         // a short expiry even if Sidecar times out. Never draw a black fade.
         CGDisplayFadeReservationToken token=kCGDisplayFadeReservationInvalidToken;
-        if(!requiredCable&&unlockedConsole()&&independentMain(CGMainDisplayID()))
+        if(unlockedConsole()&&independentMain(CGMainDisplayID()))
             CGAcquireDisplayFadeReservation(3.0,&token);
         @try{
             [mgr connectToDevice:chosen withConfig:conf completion:^(NSError *e){
                 dispatch_async(dispatch_get_main_queue(),^{
-                    answered=YES;success=e==nil;
+                    answered=YES;failure=e?usbConnectionFailure(e):0;
                     if(e)show("USB connection returned %s %ld",e.domain.UTF8String,(long)e.code);
                 });
             }];
@@ -86,7 +99,7 @@ static int wireSession(BOOL disconnect, BOOL checkOnly,uint64_t requiredCable){
         }@finally{
             if(token)CGReleaseDisplayFadeReservation(token);
         }
-        if(!success&&!controlledPad())return 34;
+        if(failure&&!controlledPad())return failure;
     }
     // Wait for WindowServer to finish attaching. High refresh uses a fresh
     // process after this helper exits to avoid stale CG display snapshots.

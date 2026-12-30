@@ -58,6 +58,9 @@
 - (BOOL)waitingForPad {
     return _unlockWaits&&_plan.pending&&_phase==Idle;
 }
+- (BOOL)retryingUSB {
+    return _phase==Idle&&_plan.pending&&_plan.retries&&![self waitingForPad];
+}
 - (void)cancelUnlockCheck {
     NSTask *job=_unlockProbe;
     _unlockProbe=nil;_unlockWaits=0;_unknownReads=0;
@@ -108,6 +111,9 @@
         _plan.pending=false;[self cancelUnlockCheck];_soloActive=soleDisplay();[self drawState];return;
     }
     if(!requestReady(&_plan,_locked,_phase!=Idle||_worker!=nil))return;
+    if(_plan.retries&&_autoTarget&&![_autoTarget isEqual:[self pairedPrimary]]){
+        _plan.pending=false;[self cancelUnlockCheck];[self failure:32];[self drawState];return;
+    }
     // Check before creating a virtual primary or starting a new session.
     // An existing Sidecar desktop must remain usable even if iPadOS locks.
     if(!displays(NO)){
@@ -124,8 +130,10 @@
     }
     if(takeRequest(&_plan,_locked,_phase!=Idle||_worker!=nil)){
         [self cancelUnlockCheck];
+        if(!_plan.retries)_autoTarget=[self pairedPrimary];
         _autoCable=now;
         [self launch:Connect];
+        if(!_worker)_autoCable=0;
     }
 }
 - (NSTimeInterval)usbJoinDelay {
@@ -222,7 +230,7 @@
     if(_lastDisplay && _lastDisplay!=motionDisplay()){
         _seconds=0;_metrics=(LinkResult){0};_sampleLink=LinkUnknown;_probeIssue=nil;[self cancelProbe];
     }
-    if(_phase==Idle&&displays(NO)&&(_issueCode==31||(_issueCode>=45&&_issueCode<=49)))_issue=nil;
+    if(_phase==Idle&&displays(NO)&&(_issueCode==31||_issueCode==USBTargetNotReady||(_issueCode>=45&&_issueCode<=49)))_issue=nil;
     if(_phase==Idle&&soleDisplay())_soloActive=YES;
     [self drawState];
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(checkLivePad) object:nil];

@@ -57,16 +57,31 @@ int main(void){
     puts("PASS baseline, duplicate, invalid and incomplete counts, USB sample replay");
 
     ConnectionPolicy p={.cable=83,.enabled=true};
-    assert(!retryDiscovery(&p,34,83));
-    assert(!retryDiscovery(&p,33,82));
-    assert(retryDiscovery(&p,33,83));
+    assert(!scheduleUSBRetry(&p,34,83));
+    assert(!scheduleUSBRetry(&p,33,82));
+    assert(scheduleUSBRetry(&p,33,83)==3.0);
     assert(!takeRequest(&p,true,false));
     assert(takeRequest(&p,false,false));
-    assert(!retryDiscovery(&p,33,83));
-    pauseConnection(&p);assert(!retryDiscovery(&p,33,83));
+    assert(!scheduleUSBRetry(&p,33,83));
+    assert(scheduleUSBRetry(&p,USBTargetNotReady,83)==3.0);
+    assert(takeRequest(&p,false,false)&&!scheduleUSBRetry(&p,USBTargetNotReady,83));
+    pauseConnection(&p);assert(!scheduleUSBRetry(&p,33,83));
     sleepNow(&p);wakeNow(&p,84);
     assert(!p.pending && p.paused);
     puts("PASS one discovery retry, no repeat on refusal, pause and changed cable");
+    p=(ConnectionPolicy){.cable=83,.enabled=true};
+    assert(!scheduleUSBRetry(&p,USBTargetNotReady,0));
+    assert(!scheduleUSBRetry(&p,USBTargetNotReady,82));
+    assert(scheduleUSBRetry(&p,USBTargetNotReady,83)==1.2);
+    assert(!scheduleUSBRetry(&p,USBTargetNotReady,83)&&p.retries==1);
+    assert(takeRequest(&p,false,false)&&scheduleUSBRetry(&p,USBTargetNotReady,83)==3.0);
+    assert(takeRequest(&p,false,false)&&!scheduleUSBRetry(&p,USBTargetNotReady,83));
+    assert(!p.pending);
+    changeCable(&p,84);assert(takeRequest(&p,false,false)&&p.retries==0);
+    pauseConnection(&p);assert(!scheduleUSBRetry(&p,USBTargetNotReady,84));
+    userConnect(&p);sleepNow(&p);assert(!scheduleUSBRetry(&p,USBTargetNotReady,84));
+    wakeNow(&p,84);setAutomatic(&p,false);assert(!scheduleUSBRetry(&p,USBTargetNotReady,84));
+    puts("PASS USB retry delays, two-retry cap, shared budget, pause, sleep, opt-out and replug");
     for(int i=0;i<64;i++){
         assert(mayBootstrap(i&1,i&2,i&4,i&8,i&16,i&32)==(i==15));
     }

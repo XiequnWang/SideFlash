@@ -217,10 +217,14 @@ int main(int argc,const char **argv){@autoreleasepool{
         if(argc==2 && !strcmp(argv[1],"disconnect-unplugged"))return disconnectOnUnplug();
         if(argc==2 && !strcmp(argv[1],"disconnect-wifi"))return wirelessSession(YES,NO);
         if(argc==2 && !strcmp(argv[1],"resume-wifi"))return wirelessSession(NO,YES);
-        if(argc==2 && !strcmp(argv[1],"resume-usb")){
+        BOOL retryUSB=argc==3&&!strcmp(argv[1],"retry-usb");
+        if(retryUSB||(argc==2&&!strcmp(argv[1],"resume-usb"))){
             NSString *expected=canonicalID(NSProcessInfo.processInfo.environment[wirelessSelection]);
             if(!expected||![expected isEqual:[scaleStore() stringForKey:targetKey]]||!unlockedConsole()||soleDisplay())return 35;
-            return wireSession(NO,NO,0);
+            if(!retryUSB)return wireSession(NO,NO,0);
+            uint64_t tag=strtoull(argv[2],NULL,10);
+            if(!tag||tag!=soleUSBPad())return 35;
+            return wireSession(NO,NO,tag);
         }
         if(argc==2 && !strcmp(argv[1],"connect-usb"))return wireSession(NO,NO,0);
         if(argc==2 && !strcmp(argv[1],"check-usb"))return wireSession(NO,YES,0);

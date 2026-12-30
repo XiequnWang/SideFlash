@@ -3,6 +3,15 @@
 #undef main
 #include <assert.h>
 int main(void){@autoreleasepool{
+    NSError *missing=[NSError errorWithDomain:@"SidecarErrorDomain" code:-200 userInfo:nil];
+    NSDictionary *nested=@{NSUnderlyingErrorKey:missing};
+    assert(usbConnectionFailure(missing)==USBTargetNotReady);
+    assert(usbConnectionFailure([NSError errorWithDomain:@"Wrapper" code:1 userInfo:nested])==USBTargetNotReady);
+    assert(usbConnectionFailure([NSError errorWithDomain:@"Other" code:-200 userInfo:nil])==34);
+    assert(usbConnectionFailure([NSError errorWithDomain:@"SidecarErrorDomain" code:-455 userInfo:nested])==34);
+    assert(usbConnectionFailure([NSError errorWithDomain:@"SidecarErrorDomain" code:-201 userInfo:nil])==34);
+    assert(usbConnectionFailure(nil)==34);
+    puts("PASS USB -200 mapping, wrapped error, domain mismatch, mirroring conflict and timeout");
     NSUserDefaults *prefs=[[NSUserDefaults alloc] initWithSuiteName:@"test.sideflash.solo"];
     assert(positionSyncEnabled(prefs)&&![prefs boolForKey:@"DisableMainProtection"]);
     assert(![prefs objectForKey:@"SyncSidecarPosition"]);

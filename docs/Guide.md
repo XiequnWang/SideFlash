@@ -32,6 +32,7 @@ Install the DMG manually once if you have 1.15 or earlier. Run SideFlash from a 
 ## Options
 
 - USB auto-connect runs on app launch, cable attachment and wake after unlock. It remembers one matched iPad. Launch at login is optional.
+- **Retrying USB connection…** means the Mac sees your paired iPad before Sidecar can reach it. Leave the cable attached. SideFlash tries again after 1.2 seconds and, if needed, once more after 3 seconds. If it still can’t connect, unlock the iPad and choose **Connect iPad · USB** for a single manual attempt.
 - **Unlock iPad to connect** means you can leave the cable attached and unlock the iPad. If the device cannot report its lock state, unlock it before plugging in.
 - **Disconnect when iPad locks** is on the main Settings page and is off by default. With a separate monitor and USB high refresh, SideFlash checks the paired iPad’s lock flag. Two consecutive locked readings after an unlocked reading end Sidecar. With USB auto-connect enabled, unlocking resumes the session. Otherwise choose **Connect iPad · USB**. Windows may move when Sidecar disconnects. Wi-Fi, native Sidecar and iPad-only sessions stay connected.
 - If the iPad status bar covers the desktop, press **Globe-H** on the iPad Magic Keyboard, unlock the iPad and tap Sidecar to return.

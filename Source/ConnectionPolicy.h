@@ -2,6 +2,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+// PadDriver exit code for a USB target visible to discovery but not yet
+// available to SidecarRelay (SidecarErrorDomain -200).
+enum { USBTargetNotReady=51 };
+
 // An automatic request is consumed once. There is no "not connected -> connect"
 // polling loop: deliberately closing Sidecar must be respected.
 typedef struct {
@@ -53,10 +57,12 @@ static inline bool takeRequest(ConnectionPolicy *p, bool locked, bool busy){
     if(!requestReady(p,locked,busy))return false;
     p->pending=false;return true;
 }
-// Retry discovery once when the device is still waking. A rejected
-// connection, a changed cable, or an intentional disconnect never loops.
-static inline bool retryDiscovery(ConnectionPolicy *p,int code,uint64_t startedOn){
-    if(code!=33 || !startedOn || p->cable!=startedOn || p->retries || !p->enabled ||
-        p->pending || p->asleep || p->paused)return false;
-    p->retries++;p->pending=true;return true;
+// One budget per automatic request, even if discovery and session errors
+// alternate. Manual requests have no attachment token. Zero means stop.
+static inline double scheduleUSBRetry(ConnectionPolicy *p,int code,uint64_t startedOn){
+    if(!startedOn || p->cable!=startedOn || !p->enabled || p->pending ||
+       p->asleep || p->paused || p->retries>=2)return 0;
+    if(code!=USBTargetNotReady && !(code==33 && p->retries==0))return 0;
+    p->retries++;p->pending=true;
+    return code==USBTargetNotReady && p->retries==1 ? 1.2 : 3.0;
 }

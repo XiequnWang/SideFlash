@@ -62,6 +62,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     double _confirmDeadline;
     NSString *_confirmPair;
     uint64_t _autoCable,_handoverCable;
+    NSString *_autoTarget;
     ScreenID _liveSource;
     int _issueCode;
     NSWindow *_panel;
@@ -234,6 +235,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     if(_plan.enabled&&_plan.paused)return L(@"已暂停自动接入",@"Auto-connect paused");
     if(_plan.enabled&&!_plan.cable)return L(@"等待 USB · 可手动连接 Wi-Fi",@"Waiting for USB · Wi-Fi available manually");
     if([self waitingForPad])return L(@"解锁 iPad 后自动连接",@"Unlock iPad to connect");
+    if([self retryingUSB])return L(@"正在重试 USB 连接…",@"Retrying USB connection…");
     if(_plan.pending)return L(@"等待接入随航",@"Waiting for Sidecar");
     return L(@"高刷已关闭",@"High refresh is off");
 }
@@ -245,6 +247,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     if(_issue)return GlyphError;
     if([self waitingForPad])return GlyphLocked;
     if([self nativeDesktop])return GlyphNative;
+    if([self retryingUSB])return GlyphBusy;
     return GlyphOff;
 }
 - (BOOL)reduceMotion {
@@ -329,7 +332,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     if(!ready || _issue){
         NSString *label=_issue?L(@"连接异常",@"Connection issue"):(_phase==Stopping||_current==Disconnect?L(@"正在关闭…",@"Stopping…"):L(@"正在连接…",@"Connecting…"));
         if(_unplug)label=L(@"正在断开…",@"Disconnecting…");
-        else if(_issue&&_issueCode>=45&&_issueCode<=49)label=_issue;
+        else if(_issue&&(_issueCode==USBTargetNotReady||(_issueCode>=45&&_issueCode<=49)))label=_issue;
         else if(_phase==Starting&&_current==ConnectWiFi)label=L(@"正在连接 Wi-Fi…",@"Connecting via Wi-Fi…");
         else if(_phase==Starting&&_current==DisconnectWiFi)label=L(@"正在断开…",@"Disconnecting…");
         NSMenuItem *status=[menu addItemWithTitle:label action:NULL keyEquivalent:@""];
@@ -360,6 +363,10 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         power.toolTip=L(@"本次连接并开启高刷，保留自动连接设置。",@"Connect once with high refresh. Keep USB auto-connect unchanged.");
         power.action=@selector(connectUSB:);power.representedObject=@(_plan.cable);
         if([self waitingForPad])[self showUnlockHint:power];
+        else if([self retryingUSB]){
+            power.enabled=NO;power.title=[self text];power.toolTip=power.title;
+            power.image=statusIcon(GlyphBusy);
+        }
     }
     if(_waitingMirror){
         power.title=L(@"取消切换",@"Cancel switch");
@@ -422,7 +429,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     NSMenuItem *item=_trackingConnection;
     if(!item)return;
     if([self waitingForPad]&&!displays(NO)){[self showUnlockHint:item];return;}
-    if(_phase==Idle&&item.enabled&&!_unplug)return;
+    if(_phase==Idle&&item.enabled&&!_unplug&&![self retryingUSB])return;
     // Keep the original menu row inert when the state changes underneath
     // the pointer. Never turn a pending Connect click into a disconnect.
     item.enabled=NO;
@@ -474,6 +481,7 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         case 32:_issue=L(@"请确认连接的是原来的有线 iPad",@"Check that the original iPad is connected.");break;
         case 33:_issue=L(@"请解锁并信任这台 Mac，再开启高刷",@"Unlock the iPad, trust your Mac and retry.");break;
         case 34:_issue=L(@"未接入随航，请检查 iPad 后重试",@"Check your iPad and try again.");break;
+        case USBTargetNotReady:_issue=L(@"随航未能通过 USB 找到 iPad",@"Sidecar couldn’t find the iPad over USB");break;
         case 35:_issue=nil;break;
         case 38:_issue=L(@"虚拟主屏已释放，请接回显示器",@"Virtual display released. Reconnect a monitor.");break;
         case 37:_issue=L(@"请检查单屏设置、USB 配对和解锁状态",@"Check iPad-only settings, pairing and unlock status.");break;
@@ -508,12 +516,13 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         [self usbUpdated];
         if(!_handoverCable)lostConnection(&_plan);
     }
-    BOOL retry=NO;
+    NSTimeInterval retryDelay=0;
     if(was==Connect){
-        retry=retryDiscovery(&_plan,rc,_autoCable);
+        if(!_quitting&&(rc!=USBTargetNotReady||_autoTarget))
+            retryDelay=scheduleUSBRetry(&_plan,rc,_autoCable);
         _autoCable=0;
     }
-    if(rc&&!retry)[self failure:rc];
+    if(rc&&!retryDelay)[self failure:rc];
     if(was==ConnectWiFi&&!rc&&!_plan.asleep&&!_locked&&!_quitting){
         _soloActive=soleDisplay();
         if(!_soloActive&&displays(NO)&&!_plan.cable&&unlockedConsole())next=Standard;
@@ -542,10 +551,14 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
         [self performSelector:@selector(recoverAfterMonitorLoss) withObject:nil afterDelay:1.0];
     if(_quitting){_awaitingQuit=YES;[self settleDisplay];return;}
     if(next!=Off && !rc)[self launch:next continuing:YES];
-    else {[self settleDisplay];[self scheduleAuto:afterLock?.45:retry?3:1.5];}
+    else {
+        [self settleDisplay];
+        [self scheduleAuto:retryDelay>0?retryDelay:(afterLock?.45:1.5)];
+    }
 }
 - (void)connectUSB:(NSMenuItem *)sender {
-    if(_phase!=Idle||[self waitingForPad]||displays(NO)||!_plan.cable||_plan.cable!=[sender.representedObject unsignedLongLongValue]||
+    if(!sender.enabled||_phase!=Idle||[self waitingForPad]||[self retryingUSB]||displays(NO)||
+       !_plan.cable||_plan.cable!=[sender.representedObject unsignedLongLongValue]||
        soleUSBPad()!=_plan.cable||_worker||_locked||_plan.asleep||_quitting||!unlockedConsole())return;
     userConnect(&_plan);
     [self launch:Connect];
@@ -582,6 +595,11 @@ typedef NS_ENUM(NSInteger, Phase) { Idle, Starting, Live, Stopping };
     if(mode==ConnectWiFi)arg=@"connect-wifi";
     if(mode==DisconnectWiFi)arg=@"disconnect-wifi";
     job.arguments=@[arg];
+    if(mode==Connect&&!_tryingPrimary&&_autoCable&&_autoTarget&&_plan.retries){
+        job.arguments=@[@"retry-usb",@(_autoCable).stringValue];
+        NSMutableDictionary *env=NSProcessInfo.processInfo.environment.mutableCopy;
+        env[wirelessSelection]=_autoTarget;job.environment=env;
+    }
     if(mode==Standard){
         NSMutableDictionary *env=NSProcessInfo.processInfo.environment.mutableCopy;
         [env removeObjectForKey:nativeHDRKey];
