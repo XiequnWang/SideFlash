@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
---><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><title>SideFlash</title><sparkle:bundleIdentifier>local.sidecar.refreshswitch</sparkle:bundleIdentifier><item><title>SideFlash 1.16.6</title><link>https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.6</link><pubDate>Tue, 29 Dec 2026 07:10:31 GMT</pubDate><description>&lt;p&gt;&lt;b&gt;SideFlash 1.16.6&lt;/b&gt;&lt;/p&gt;
-&lt;p&gt;A broken link now marks a disconnected iPad. One arrow means native Sidecar, two mean high refresh, and a lock means SideFlash is waiting for you to unlock the iPad.&lt;/p&gt;
-&lt;p&gt;Upgrading from 1.16.4 or earlier? Settings now includes &lt;b&gt;Disconnect when iPad locks&lt;/b&gt;. It’s off by default. With USB high refresh and a separate monitor, enable it alongside USB auto-connect to disconnect on lock and reconnect on unlock.&lt;/p&gt;
-&lt;p&gt;菜单栏用断链表示 iPad 未连接，单箭头表示原生随航，双箭头表示高刷，小锁表示等待解锁。&lt;/p&gt;
-&lt;p&gt;从 1.16.4 或更早的版本升级时，你还会在设置首页看到「&lt;b&gt;iPad 锁屏时断开随航&lt;/b&gt;」。默认关闭。使用 USB 双屏高刷时，配合「USB 自动连接」即可锁屏断开、解锁重连。&lt;/p&gt;
-</description><sparkle:version>25</sparkle:version><sparkle:shortVersionString>1.16.6</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements><enclosure url="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.6/SideFlash-1.16.6-arm64.dmg" type="application/octet-stream" length="2635167" sparkle:edSignature="DYSIqcNOp8gL32Z2Qa+iDv1E00/mVpVHyvfsZreDSEqT8dcvcFfUHC9WR+mj6XJYm2DCW6AV3rioVyF6Q6UjBA=="></enclosure></item></channel></rss><!-- sparkle-signatures:
-edSignature: MNXT2Tckw3vRkY5qY6hpuoJJiRMt8JyIsm9fslpx4GMGpPZo3J27b8TkvuLx+RXtB+j0eA0qwT9aEvUUxjEbCQ==
-length: 2123
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0"><channel><title>SideFlash</title><sparkle:bundleIdentifier>local.sidecar.refreshswitch</sparkle:bundleIdentifier><item><title>SideFlash 1.16.7</title><link>https://github.com/XiequnWang/SideFlash/releases/tag/v1.16.7</link><pubDate>Wed, 30 Dec 2026 02:19:04 GMT</pubDate><description>&lt;p&gt;&lt;b&gt;SideFlash 1.16.7&lt;/b&gt;&lt;/p&gt;
+&lt;p&gt;If your Mac detects a paired iPad before Sidecar can reach it over USB, SideFlash now retries up to twice. The menu shows when it’s retrying. Unplugging the iPad or turning off USB auto-connect cancels the wait.&lt;/p&gt;
+&lt;p&gt;插线后，如果 Mac 已识别到配对的 iPad，随航却还没找到它，SideFlash 会自动重试，最多两次。重试进度会显示在菜单里。拔线或关闭「USB 自动连接」即可取消等待。&lt;/p&gt;
+</description><sparkle:version>26</sparkle:version><sparkle:shortVersionString>1.16.7</sparkle:shortVersionString><sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements><enclosure url="https://github.com/XiequnWang/SideFlash/releases/download/v1.16.7/SideFlash-1.16.7-arm64.dmg" type="application/octet-stream" length="2636601" sparkle:edSignature="c5s6x/286BeaZBUrSPMKj6FqByNinH3sUEKBU7aH6cXDrM+nAM5LyvThqjdJWWPURR0f+NKJbdTaz8CJDOcWDg=="></enclosure></item></channel></rss><!-- sparkle-signatures:
+edSignature: Wl3j0GjLZmGny9+FwFptp3lui1o8JZ4VOCEWr7SJY7U72b6+9wW1RFVKE7e22vfVZLvjr4w/kYrDduiV3Z8BBA==
+length: 1736
 -->
